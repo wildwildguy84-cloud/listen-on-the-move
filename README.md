@@ -21,6 +21,14 @@
 - 영어 원문은 기억으로 옮긴 첫머리 일부라 구텐베르크 원문과 대조가 필요해요.
 - 그림은 모두 시안용으로 새로 그린 자리표시예요.
 
+## 사람 낭독
+
+배포 주소(예: GitHub Pages)에서는 LibriVox 사람 낭독을 archive.org에서 바로 재생해요. 오만과 편견은 Elizabeth Klett, 앨리스와 보물섬은 Kara Shallenberg, 셜록 홈스는 Ruth Golding의 녹음이에요. 문장 위치는 낭독의 쉼을 찾아 대략 맞추고, 플레이어의 "문장 ±1초", "지금이 이 문장 시작"으로 고칠 수 있어요. Claude 미리보기 화면처럼 외부 음원이 막힌 곳에서는 내장 파일로 바뀌어요.
+
+## 데이터 형식
+
+다른 앱에서 다시 쓸 수 있게 `docs/data-format.md`와 `docs/data/`에 정리해 두었어요.
+
 ## 실행
 
 정적 파일이라 `index.html`을 아무 정적 호스팅(GitHub Pages, Cloudflare Pages 등)에 올리면 돼요.
