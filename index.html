@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이동 중 듣기 시안</title>
+<meta name="claude:search" content="이동 중에 듣는 오디오 플랫폼 시안. 저작권이 끝난 무협·판타지 고전 오디오북, 팟캐스트, 뉴스, 무료 음악을 한 플레이어에서 듣고, 이어듣기·재생 속도·수면 타이머를 쓸 수 있다. 어두운 청록 바탕에 산호색 포인트의 모바일 플레이어 화면으로, 오디오북 앱이나 팟캐스트 앱과 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#c8321e;--red2:#9a2212;--gold:#e3b341;--k:#161214;--bg:light-dark(#f2f0ed,#121014);--card:light-dark(#ffffff,#1f1a1d);--ink:light-dark(#161214,#f1ecea);--soft:light-dark(#5d5458,#b3a9ad);--line:light-dark(#161214,#f1ecea);--sh:light-dark(#161214,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+header.top{background:var(--red) repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 2px,transparent 2px 14px);color:#fff;padding:26px 0 30px;border-bottom:4px solid var(--k)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:780px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+.brand h1{font-size:clamp(40px,8vw,64px);letter-spacing:-.01em;text-shadow:4px 4px 0 var(--k)}
+.brand p{margin:12px 0 0;max-width:40ch;font-weight:500}
+.brand .note{font-size:13px;opacity:.85;font-weight:400}
+.seal{display:inline-grid;place-items:center;width:58px;height:58px;border:3px solid #fff;border-radius:10px;font-family:"Black Han Sans";font-size:30px;transform:rotate(-6deg);margin-bottom:12px;background:var(--red2)}
+.player{background:var(--k);color:#f1ecea;border:3px solid #fff;outline:3px solid var(--k);border-radius:20px;padding:18px;box-shadow:8px 8px 0 var(--k)}
+.np{display:flex;gap:14px;align-items:center}
+.cover{width:72px;height:72px;border-radius:10px;flex:none;display:grid;place-items:center;overflow:hidden;border:2px solid #fff}
+.np h2{font-size:24px;color:#fff}
+.np .sub{color:#c9bfc3;font-size:14px}
+.art{border:3px solid #fff;border-radius:12px;overflow:hidden;margin-top:14px;aspect-ratio:16/9;position:relative;background:#000}
+.art svg,.cd svg{display:block;width:100%;height:100%}
+.art.gold{border-color:var(--gold);box-shadow:0 0 0 3px var(--k),0 0 22px rgba(227,179,65,.55)}
+.txt{max-height:210px;overflow-y:auto;margin:12px 0 8px;scroll-behavior:smooth}
+.txt p{margin:0 0 6px;padding:7px 10px;border-radius:8px;cursor:pointer;color:#a99ea3;font-size:17px;line-height:1.55;border-inline-start:3px solid transparent}
+.txt p.cur{background:#2a2226;color:#fff;border-inline-start-color:var(--red)}
+.txt p .ko{display:block;color:#f3c7b8;font-size:15px;margin-top:4px}
+.txt p .ko small{color:#8d8287;font-size:12px;margin-inline-start:6px}
+.txt .hint{cursor:default;color:#8d8287;font-size:14px}
+.bar{height:6px;background:#3a3034;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:#c9bfc3;margin-top:6px}
+.ctl{display:flex;justify-content:center;align-items:center;gap:18px;margin:12px 0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ic{width:52px;height:52px;border-radius:50%;border:2px solid #f1ecea;background:transparent;display:grid;place-items:center}
+.ic svg{width:24px;height:24px;fill:#f1ecea}
+.play{width:74px;height:74px;border:3px solid #fff;background:var(--red);box-shadow:4px 4px 0 #000}
+.play svg{width:32px;height:32px;fill:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row b{font-size:13px;font-weight:500;color:#c9bfc3;width:5.5em}
+.chip{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid #5a4e53;background:transparent;color:#f1ecea;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:#f1ecea;color:var(--k);border-color:#f1ecea}
+.chip:disabled{opacity:.35;cursor:default}
+.tg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.timer{font-size:13px;color:var(--gold);min-height:1.4em;margin-top:6px}
+.diag{font-size:12px;color:#8d8287;margin-top:4px}
+nav.tabs{display:flex;gap:8px;padding:18px 0 6px;position:sticky;top:0;background:var(--bg);z-index:2}
+nav.tabs button{min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:"Black Han Sans";font-size:17px;flex:none;box-shadow:3px 3px 0 var(--sh)}
+nav.tabs button[aria-selected=true]{background:var(--red);color:#fff;border-color:var(--k)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;padding:10px 0 10px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;box-shadow:4px 4px 0 var(--sh)}
+.item .cover{width:64px;height:64px;border-color:var(--line)}
+.item h3{font-size:19px}
+.item p{margin:4px 0 8px;color:var(--soft);font-size:14px}
+.chs{display:flex;flex-wrap:wrap;gap:6px}
+.chs button{min-height:40px;padding:0 12px;border-radius:8px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:14px}
+.chs button.on{background:var(--red);border-color:var(--k);color:#fff;font-weight:700}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:6px;background:light-dark(#f3dcd6,#3a2226);color:light-dark(#9a2212,#f3c7b8);margin:0 4px 4px 0;font-weight:500}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin:10px 0 16px;box-shadow:4px 4px 0 var(--sh)}
+.panel h3{font-size:22px;margin-bottom:6px}
+.panel p{margin:6px 0;color:var(--soft);font-size:15px}
+form{display:grid;gap:8px;margin-top:8px}
+label{font-size:14px;color:var(--soft)}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=radio]{width:auto;min-height:0}
+.btn{min-height:44px;border-radius:10px;border:2px solid var(--k);background:var(--red);color:#fff;font-weight:700;padding:0 16px;justify-self:start;box-shadow:3px 3px 0 var(--k)}
+.btn2{min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:0 14px}
+.msg{font-size:14px;color:var(--red)}
+.st{font-size:14px;color:var(--soft)}.st b{color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;color:var(--ink);font-size:14px;cursor:pointer}
+.set{display:grid;gap:10px}
+h3.cap{font-size:26px;margin:22px 0 6px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin:8px 0 14px}
+.sb{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;border-top:8px solid var(--red)}
+.sb h4{font-size:18px}.sb .au{color:var(--soft);font-size:13px}.sb .nt{font-size:13px;color:var(--soft);margin-top:4px}
+.quest{background:#2a2226;border:2px dashed var(--gold);border-radius:14px;padding:12px 14px;margin:10px 0}
+.quest p{margin:6px 0;color:#f1ecea;font-size:15px}.quest .qh{font-family:"Black Han Sans";font-size:18px;color:var(--gold)}.quest .qn{font-size:13px;color:#a99ea3}.quest .qr{color:var(--gold)}
+.quest .tag{background:#3a3034;color:#f1ecea}
+.coll{background:var(--k);color:#f1ecea;border-color:var(--k)}
+.coll h3{font-size:30px;color:#fff}.coll p{color:#c9bfc3}
+.coll h4{font-size:20px;margin:20px 0 10px;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.stats div{background:#2a2226;border-radius:12px;padding:10px;text-align:center;border:2px solid #3a3034}
+.stats b{display:block;font-family:"Black Han Sans";font-weight:400;font-size:30px;color:var(--gold)}.stats span{font-size:13px;color:#c9bfc3}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.bd{font-size:13px;padding:5px 10px;border-radius:999px;border:2px dashed #5a4e53;color:#8d8287}
+.bd.on{border:2px solid var(--gold);color:var(--k);background:var(--gold);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:14px}
+.cards.ch{grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr))}
+.cd{margin:0;background:#f1ecea;border-radius:12px;padding:6px;border:2px solid #fff;box-shadow:0 0 0 2px var(--k);position:relative}
+.cd>svg{aspect-ratio:16/10;border-radius:7px;overflow:hidden;border:2px solid var(--k)}.cards.ch .cd>svg{aspect-ratio:4/5}
+.cd figcaption{padding:6px 4px 2px;font-size:12px;color:#5d5458;line-height:1.4}
+.cd figcaption b{display:block;font-family:"Black Han Sans";font-weight:400;font-size:15px;color:#fff;background:var(--red);margin:-2px -4px 6px;padding:4px 8px;border-radius:6px}
+.cd.gold{background:linear-gradient(135deg,#f7dc8a,#c8902a 40%,#fff2c4 55%,#b37a1d);border-color:#fff3c9}
+.cd.gold figcaption b{background:var(--k);color:var(--gold)}.cd.gold figcaption{color:#3b2a0a}
+.cd.gold::after{content:"★";position:absolute;top:10px;inset-inline-end:12px;color:var(--gold);font-size:18px;text-shadow:0 0 4px #000}
+.cd.lock{background:#2a2226;border-color:#3a3034;box-shadow:none}
+.cd.lock figcaption{color:#8d8287}.cd.lock figcaption b{background:#3a3034;color:#a99ea3}
+.cd .ph{aspect-ratio:16/10;display:grid;place-items:center;font-family:"Black Han Sans";font-size:36px;color:#5a4e53;border-radius:7px;background:repeating-linear-gradient(135deg,#3a3034 0 6px,#2a2226 6px 14px)}
+.cd .ph.tall{aspect-ratio:4/5}
+section.src{padding:30px 0 52px;background:var(--card);border-top:4px solid var(--k);margin-top:24px}
+section.src h2{font-size:clamp(30px,5vw,40px);margin-bottom:6px}
+section.src>.wrap>p{color:var(--soft);max-width:70ch}
+table{border-collapse:collapse;width:100%;margin:12px 0 24px;font-size:15px;border:2px solid var(--line)}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid light-dark(#d8d2d4,#3a3034);vertical-align:top}
+th{font-size:13px;color:#fff;background:var(--k);font-weight:500}
+td:first-child{font-weight:700}
+.ok{color:light-dark(#1d7a4a,#7fd6a3);font-weight:700}.warn{color:var(--red);font-weight:700}
+h3.sh{font-size:24px;margin-top:22px}
+ul.c{padding-inline-start:20px;margin:8px 0}ul.c li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft);font-weight:500;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <div class="brand">
+   <div class="seal" aria-hidden="true">聽</div>
+   <h1>이동 중 듣기</h1>
+   <p>저작권이 끝난 스테디셀러를 짧은 화로 나눠 영어 원문으로 듣고, 모르는 부분은 그 자리에서 번역해요. 한 화를 들을 때마다 장면 카드와 캐릭터 카드가 모여요.</p>
+   <p class="note">시안이에요. 영어 원문은 각 작품 첫머리 일부이고, 시안용 합성 음성 파일로 읽어요. 실제 앱에서는 LibriVox 낭독 음원을 틀고 문장 시간을 맞춰 본문을 따라가요.</p>
+  </div>
+  <div class="player" aria-label="지금 재생 중">
+   <div class="np"><div class="cover" id="pc"></div><div><h2 id="pt">듣고 싶은 작품을 골라 주세요</h2><div class="sub" id="ps">아래 서가에서 장을 누르면 재생해요</div></div></div>
+   <div class="art" id="art" hidden></div>
+   <div class="txt" id="txt" aria-live="polite"></div>
+   <div id="quest"></div>
+   <div class="bar"><i id="pb"></i></div>
+   <div class="meta"><span id="pm1"></span><span id="pm2"></span></div>
+   <div class="ctl">
+    <button class="ic" id="bprev" aria-label="이전 문장"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12 18 18V6z"/></svg></button>
+    <button class="ic play" id="bplay" aria-label="재생"><svg viewBox="0 0 24 24" id="playsvg"><path d="M8 5v14l11-7z"/></svg></button>
+    <button class="ic" id="bnext" aria-label="다음 문장"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+   </div>
+   <div class="tg" id="tgs"></div>
+   <div class="row" id="voices"></div>
+   <div class="row" id="speeds"><b>재생 속도</b></div>
+   <div class="row" id="sleeps"><b>잠들기</b></div>
+   <div class="timer" id="tmsg"></div>
+   <div class="diag" id="diag"></div>
+   <audio id="au" preload="none"></audio>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <nav class="tabs scroll" role="tablist" id="tabs"></nav>
+ <div id="view"></div>
+</main>
+<section class="src"><div class="wrap">
+ <h2>실제로 쓸 수 있는 출처</h2>
+ <p>2026년 12월 26일에 각 출처의 공개 안내를 보고 정리했어요. 작품마다 다시 확인해야 하는 곳은 그렇게 적었어요.</p>
+ <h3 class="sh">오디오북</h3>
+ <table class="stack"><thead><tr><th>출처</th><th>무엇이 있나</th><th>쓸 수 있는 범위</th></tr></thead><tbody id="t1"></tbody></table>
+ <h3 class="sh">번역 엔진</h3>
+ <table class="stack"><thead><tr><th>엔진</th><th>비용</th><th>되는 곳과 한계</th></tr></thead><tbody id="t4"></tbody></table>
+ <h3 class="sh">무협·판타지 저작권 주의점</h3>
+ <ul class="c" id="c1"></ul>
+ <h3 class="sh">팟캐스트와 뉴스</h3>
+ <table class="stack"><thead><tr><th>방식</th><th>내용</th><th>판단</th></tr></thead><tbody id="t2"></tbody></table>
+ <h3 class="sh">무료 음악</h3>
+ <table class="stack"><thead><tr><th>출처</th><th>무엇이 있나</th><th>쓸 수 있는 범위</th></tr></thead><tbody id="t3"></tbody></table>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COV={wu:['#7a1f1f','#f2c14e','劍'],fa:['#244a7a','#bfe3ee','月'],ro:['#8a3b52','#ffd9e2','心'],my:['#2f3b2a','#e9e2b0','探'],ad:['#0f5c6e','#ffd27a','島'],pod:['#1f8a7d','#e8f1ef','聲'],news:['#3a3f47','#ff6b4a','報'],mu:['#5b2a6e','#f6c6ff','♪']};
+const cov=(k,s)=>{const [b,f,t]=COV[k];return `<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true"><rect width="64" height="64" rx="12" fill="${b}"/><circle cx="48" cy="16" r="9" fill="${f}" opacity=".9"/><path d="M0 52 L18 34 L30 44 L44 28 L64 46 V64 H0Z" fill="#000" opacity=".25"/><text x="22" y="44" font-size="28" text-anchor="middle" fill="${f}" font-family="serif">${t}</text></svg>`};
+const S=t=>t.split('\n').map(x=>x.trim()).filter(Boolean);
+const LIB=[
+{id:'pp',tab:'book',lang:'en',k:'ro',title:'Pride and Prejudice',ko_t:'오만과 편견',by:'Jane Austen · 1813',tags:['스테디셀러','LibriVox 음원 있음'],ch:[{t:'Chapter 1 (첫머리)',s:S(`It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.
+However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.
+"My dear Mr. Bennet," said his lady to him one day, "have you heard that Netherfield Park is let at last?"
+Mr. Bennet replied that he had not.
+"But it is," returned she; "for Mrs. Long has just been here, and she told me all about it."
+Mr. Bennet made no answer.
+"Do you not want to know who has taken it?" cried his wife impatiently.
+"You want to tell me, and I have no objection to hearing it."
+This was invitation enough.`),ko:S(`재산이 넉넉한 독신 남자라면 틀림없이 아내가 필요하리라는 것은 누구나 인정하는 진리다.
+그런 남자가 처음 어느 동네에 들어설 때 그의 마음이나 생각이 어떤지는 거의 알려져 있지 않더라도, 이 진리는 이웃 가정들의 머릿속에 너무도 단단히 박혀 있어서, 그는 곧 그 집 딸들 가운데 누군가의 정당한 몫으로 여겨진다.
+"여보, 베넷 씨." 어느 날 부인이 남편에게 말했다. "네더필드 파크에 드디어 세입자가 들었다는 얘기 들으셨어요?"
+베넷 씨는 못 들었다고 대답했다.
+"그런데 들었대요." 부인이 다시 말했다. "방금 롱 부인이 와서 다 얘기해 줬거든요."
+베넷 씨는 아무 대답도 하지 않았다.
+"누가 들어왔는지 알고 싶지 않으세요?" 부인이 참지 못하고 외쳤다.
+"당신이 말하고 싶어 하니, 들어 줄 생각은 있소."
+그 정도면 충분한 초대였다.`)}]},
+{id:'alice',tab:'book',lang:'en',k:'fa',title:"Alice's Adventures in Wonderland",ko_t:'이상한 나라의 앨리스',by:'Lewis Carroll · 1865',tags:['스테디셀러','판타지','LibriVox 음원 있음'],ch:[{t:'Chapter 1 (첫머리)',s:S(`Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, "and what is the use of a book," thought Alice "without pictures or conversations?"
+So she was considering in her own mind (as well as she could, for the hot day made her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would be worth the trouble of getting up and picking the daisies, when suddenly a White Rabbit with pink eyes ran close by her.
+There was nothing so very remarkable in that; nor did Alice think it so very much out of the way to hear the Rabbit say to itself, "Oh dear! Oh dear! I shall be late!"`),ko:S(`앨리스는 둑 위에서 언니 옆에 앉아 할 일도 없이 있는 게 몹시 지루해지기 시작했다. 한두 번 언니가 읽는 책을 슬쩍 들여다보았지만 그림도 대화도 없었다. "그림도 대화도 없는 책이 무슨 소용이람?" 앨리스는 생각했다.
+그래서 앨리스는 (더운 날씨 탓에 몹시 졸리고 멍했기에 할 수 있는 만큼) 데이지 화환을 만드는 즐거움이 일어나서 데이지를 따는 수고만큼 값어치가 있을지 곰곰이 따져 보고 있었다. 그때 갑자기 분홍 눈의 흰 토끼 한 마리가 바로 옆을 뛰어 지나갔다.
+그게 아주 놀라운 일은 아니었다. 토끼가 "아이고, 아이고! 늦겠어!" 하고 혼잣말하는 걸 듣고도 앨리스는 그다지 이상하다고 생각하지 않았다.`)}]},
+{id:'holmes',tab:'book',lang:'en',k:'my',title:'A Scandal in Bohemia',ko_t:'셜록 홈스: 보헤미아 왕국의 스캔들',by:'Arthur Conan Doyle · 1891',tags:['스테디셀러','추리','LibriVox 음원 있음'],ch:[{t:'Part 1 (첫머리)',s:S(`To Sherlock Holmes she is always the woman.
+I have seldom heard him mention her under any other name.
+In his eyes she eclipses and predominates the whole of her sex.
+It was not that he felt any emotion akin to love for Irene Adler.
+All emotions, and that one particularly, were abhorrent to his cold, precise but admirably balanced mind.
+He was, I take it, the most perfect reasoning and observing machine that the world has seen, but as a lover he would have placed himself in a false position.`),ko:S(`셜록 홈스에게 그녀는 언제나 '그 여자'다.
+나는 그가 그녀를 다른 이름으로 부르는 것을 거의 들어 본 적이 없다.
+그의 눈에 그녀는 모든 여성을 압도하고 가린다.
+그렇다고 그가 아이린 애들러에게 사랑 비슷한 감정을 느낀 것은 아니었다.
+모든 감정, 특히 그런 감정은 차갑고 정확하면서도 놀랍도록 균형 잡힌 그의 정신에는 몹시 싫은 것이었다.
+내가 보기에 그는 세상이 본 가장 완벽한 추리와 관찰의 기계였지만, 연인이 되었다면 스스로를 어울리지 않는 자리에 두었을 것이다.`)}]},
+{id:'treasure',tab:'book',lang:'en',k:'ad',title:'Treasure Island',ko_t:'보물섬',by:'Robert Louis Stevenson · 1883',tags:['스테디셀러','모험','LibriVox 음원 있음'],ch:[{t:'Chapter 1 (첫머리)',s:S(`Squire Trelawney, Dr. Livesey, and the rest of these gentlemen having asked me to write down the whole particulars about Treasure Island, from the beginning to the end, keeping nothing back but the bearings of the island, and that only because there is still treasure not yet lifted, I take up my pen in the year of grace 17__ and go back to the time when my father kept the Admiral Benbow inn and the brown old seaman with the sabre cut first took up his lodging under our roof.
+I remember him as if it were yesterday, as he came plodding to the inn door, his sea-chest following behind him in a hand-barrow; a tall, strong, heavy, nut-brown man, his tarry pigtail falling over the shoulder of his soiled blue coat, his hands ragged and scarred, with black, broken nails, and the sabre cut across one cheek, a dirty, livid white.`),ko:S(`트렐로니 지주와 리브지 박사, 그 밖의 신사분들이 보물섬에 관한 일을 처음부터 끝까지 빠짐없이 적어 달라고 했다. 아직 파내지 않은 보물이 남아 있으니 섬의 위치만은 빼고 말이다. 그래서 나는 17XX년에 펜을 들어, 아버지가 애드미럴 벤보 여관을 꾸리던 시절, 칼자국이 있는 갈색 피부의 늙은 뱃사람이 처음 우리 집에 묵게 된 때로 돌아간다.
+그가 어제 일처럼 기억난다. 그는 손수레에 실린 선원 상자를 뒤에 끌고 터벅터벅 여관 문으로 걸어왔다. 키 크고 튼튼하고 묵직한 밤색 피부의 사내였다. 타르 묻은 땋은 머리가 때 묻은 파란 외투 어깨 위로 늘어졌고, 손은 거칠고 흉터투성이에 손톱은 검고 부러져 있었으며, 한쪽 뺨을 가로지른 칼자국은 지저분한 납빛으로 하얬다.`)}]},
+{id:'hong',tab:'book',lang:'ko',k:'wu',title:'홍길동전',by:'작자 미상 · 조선 후기 (줄거리를 다시 쓴 예시)',tags:['한국 고전','무협 느낌'],ch:[
+{t:'1장 서자로 태어난 아이',s:S(`조선 세종 때, 한양에 홍 판서라는 재상이 살았다.
+어느 날 판서는 푸른 용이 품으로 날아드는 꿈을 꾸었고, 얼마 뒤 집안의 시비 춘섬이 아들을 낳았다.
+아이의 이름은 길동이었다.
+길동은 여덟 살에 글을 한 번 보면 외웠고, 칼을 잡으면 바람 소리가 났다.
+그러나 어머니가 종의 신분이었기에, 길동은 아버지를 아버지라 부르지 못하고 형을 형이라 부르지 못했다.
+달 밝은 밤, 길동은 마당에 홀로 서서 칼을 휘두르며 생각했다.
+대장부로 태어나 이름 하나 떳떳이 부르지 못한다면, 차라리 세상 밖으로 나가리라.`)},
+{t:'2장 자객을 물리치다',s:S(`집안에는 길동의 재주를 시기하는 이가 있었다.
+그는 돈을 주고 특재라는 자객을 사서 길동을 해치려 했다.
+그날 밤, 길동은 까마귀 울음을 듣고 불길한 기운을 알아챘다.
+길동이 둔갑술을 써서 방 안을 깊은 산골로 바꾸자, 자객은 길을 잃고 헤맸다.
+이윽고 길동이 모습을 드러내 칼을 겨누니, 자객은 무릎을 꿇었다.
+길동은 부모께 하직 인사를 올리고, 그날 새벽 집을 떠났다.
+훗날 사람들은 그를 활빈당의 우두머리, 가난한 이를 돕는 도적이라 불렀다.`)}]},
+{id:'qixia',tab:'book',lang:'ko',k:'wu',title:'칠협오의',by:'석옥곤 · 1879년 청나라 협의소설 (줄거리를 다시 쓴 예시)',tags:['무협의 뿌리'],ch:[
+{t:'1장 남쪽의 협객 전조',s:S(`송나라 인종 때, 개봉부에는 포청천이라 불리는 청렴한 판관이 있었다.
+같은 무렵, 무예가 뛰어난 젊은 협객 전조가 강호를 떠돌았다.
+전조는 억울한 일을 당한 백성을 보면 그냥 지나치지 못했다.
+어느 날 그는 산길에서 포 판관을 노리는 자객들을 만났다.
+전조는 검을 뽑아 순식간에 셋을 물리치고, 판관의 가마를 지켜 냈다.
+포 판관은 그의 실력을 아껴 황제에게 천거했다.`)},
+{t:'2장 어전의 고양이',s:S(`황제 앞에서 전조는 지붕 위를 나는 듯 뛰어다니며 솜씨를 보였다.
+그 몸놀림을 본 황제가 감탄하여 말했다. 참으로 짐의 어전 고양이로구나.
+이때부터 전조는 어묘라는 별호를 얻었다.
+그러나 이 소식을 들은 함공도의 다섯 의형제, 오서는 몹시 언짢아했다.
+고양이라니, 쥐들이 가만히 있을 수 있겠는가.
+그중 가장 젊은 금모서 백옥당이 홀로 도성으로 길을 떠났다.`)}]},
+{id:'podguide',tab:'pod',lang:'ko',k:'pod',title:'시안 안내 · 팟캐스트는 이렇게 들어와요',by:'예시 에피소드',tags:['예시'],ch:[{t:'에피소드 1',s:S(`이 앱은 팟캐스트를 직접 올리지 않아도 돼요.
+세상의 팟캐스트는 대부분 공개 RSS 피드로 배포되고, 앱은 그 피드를 읽어 원래 주소에서 바로 재생해요.
+팟캐스트 인덱스나 애플의 검색 기능을 쓰면 수백만 개의 프로그램을 검색할 수 있어요.
+제작자는 자기 피드 주소를 등록하고, 피드에 적힌 이메일로 본인임을 확인받아요.
+남의 방송을 번역하거나 더빙해서 다시 올리려면, 그 방송의 권리자에게 먼저 허락을 받아야 해요.`)}]},
+{id:'newsguide',tab:'news',lang:'ko',k:'news',title:'시안 안내 · 뉴스는 이렇게 들어요',by:'예시 에피소드',tags:['예시'],ch:[{t:'안내',s:S(`뉴스 기사는 대부분 저작권이 있어서, 기사를 가져와 음성으로 읽어 주려면 언론사와 계약이 필요해요.
+대신 방송사와 언론사가 직접 내는 뉴스 팟캐스트 피드를 연결하면, 원래 주소에서 그대로 재생할 수 있어요.
+정부 보도자료처럼 공공누리 1유형이 붙은 글은 출처를 밝히고 음성으로 읽어 줄 수 있어요.
+이 시안에서는 실제 뉴스 대신 이 안내만 들어 있어요.`)}]},
+{id:'dawn',tab:'music',k:'mu',title:'새벽 버스',by:'페이지가 직접 만드는 예시 음악',tags:['생성 음악','저작권 없음'],music:{bpm:64,ch:[[220,277.2,329.6],[196,246.9,293.7],[174.6,220,261.6],[196,246.9,329.6]]}},
+{id:'rain',tab:'music',k:'mu',title:'빗속 지하철',by:'페이지가 직접 만드는 예시 음악',tags:['생성 음악','저작권 없음'],music:{bpm:84,ch:[[261.6,311.1,392],[233.1,293.7,349.2],[207.7,261.6,311.1],[233.1,293.7,392]]}}
+];
+const SHELF=[
+['The Three Musketeers','삼총사','Alexandre Dumas · 1844 (영역 19세기)','검객 활극이라 무협과 가장 닮았어요. LibriVox 음원 있음'],
+['The Count of Monte Cristo','몬테크리스토 백작','Alexandre Dumas · 1844 (영역 1846)','복수극 스테디셀러. LibriVox 음원 있음'],
+['Dracula','드라큘라','Bram Stoker · 1897','LibriVox 음원 있음'],
+['Frankenstein','프랑켄슈타인','Mary Shelley · 1818','LibriVox 음원 있음'],
+['The Wonderful Wizard of Oz','오즈의 마법사','L. Frank Baum · 1900','판타지. LibriVox 음원 있음'],
+['The Time Machine','타임머신','H. G. Wells · 1895','웰스는 1946년 사망이라 한국에서도 공유. LibriVox 음원 있음'],
+['The Princess and the Goblin','공주와 고블린','George MacDonald · 1872','판타지의 원조. LibriVox 음원 있음'],
+['Romance of the Three Kingdoms','삼국지연의','Brewitt-Taylor 영역 · 1925','번역가 1938년 사망이라 영역본은 공유. LibriVox 녹음 진행 여부는 확인 필요'],
+['宮本武蔵','미야모토 무사시','요시카와 에이지 · 1935~39','일본어 원문이 아오조라 문고에 있고 한국에서는 공유. 미국 등 해외 서비스는 따로 확인. 낭독 음원 없음']
+];
+const TABS=[['book','오디오북'],['pod','팟캐스트'],['news','뉴스'],['music','음악']];
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const LW=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let st=Object.assign({tab:'book',id:null,c:0,i:0,rate:1,showKo:true,hearKo:false},LS('listen.st',{}));
+let pos=LS('listen.pos',{}),feeds=LS('listen.feeds',[]),trc=LS('listen.tr',{});
+let ai=Object.assign({engine:'auto',prov:'gemini',model:'',key:''},LS('listen.ai',{}));
+const save=()=>{LW('listen.st',st);LW('listen.pos',pos);LW('listen.feeds',feeds)};
+window.claude?.hot?.snapshot?.(()=>({st,pos}));
+/* ---------- episodes, cards, art (original placeholder art) ---------- */
+const SPLIT={pp:[3],alice:[2],holmes:[3],treasure:[1]};
+LIB.forEach(x=>{const sp=SPLIT[x.id];if(!sp)return;const c=x.ch[0];const cut=[0,...sp,c.s.length];x.ch=cut.slice(0,-1).map((a,j)=>({t:'',s:c.s.slice(a,cut[j+1]),ko:c.ko?.slice(a,cut[j+1])}))});
+const SC=(a,b,inner,lab)=>`<svg viewBox="0 0 320 200" role="img" aria-label="${lab}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${lab.length}${a.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="200" fill="url(#g${lab.length}${a.slice(1)})"/>${inner}</svg>`;
+const ART={
+pp1:['#f7c59f','#c56b6b',`<circle cx="250" cy="52" r="22" fill="#ffe9c7"/><path d="M0 150 C80 110 160 120 320 140 V200 H0Z" fill="#6b8f5a"/><path d="M0 170 C100 150 220 160 320 175 V200 H0Z" fill="#4f7245"/><rect x="110" y="88" width="110" height="56" fill="#e9dcc3"/><path d="M104 90 L165 58 L226 90Z" fill="#8a3b52"/><g fill="#ffd27a"><rect x="122" y="100" width="12" height="14"/><rect x="146" y="100" width="12" height="14"/><rect x="172" y="100" width="12" height="14"/><rect x="196" y="100" width="12" height="14"/></g><rect x="158" y="120" width="16" height="24" fill="#6d4b3a"/><circle cx="70" cy="128" r="22" fill="#3f5f38"/><circle cx="270" cy="126" r="18" fill="#3f5f38"/><g transform="translate(30 160)"><rect width="34" height="16" rx="4" fill="#2b2b2b"/><circle cx="7" cy="18" r="6" fill="#5a4636"/><circle cx="28" cy="18" r="6" fill="#5a4636"/><ellipse cx="52" cy="10" rx="12" ry="7" fill="#7a5a3c"/></g>`],
+pp2:['#efe0cc','#d9c2a5',`<rect x="190" y="30" width="90" height="100" fill="#bfe3ee"/><path d="M190 30 h18 v100 h-18Z M262 30 h18 v100 h-18Z" fill="#8a3b52"/><rect x="0" y="160" width="320" height="40" fill="#8b6a4f"/><path d="M40 160 V110 C40 96 100 96 100 110 V160Z" fill="#5f7d6a"/><circle cx="70" cy="104" r="12" fill="#f0c9a6"/><rect x="52" y="116" width="40" height="30" fill="#3c3c46"/><rect x="48" y="118" width="48" height="26" fill="#f4efe4"/><circle cx="150" cy="78" r="12" fill="#f0c9a6"/><circle cx="150" cy="64" r="8" fill="#6b4a33"/><path d="M128 160 L136 92 H164 L172 160Z" fill="#c05a6e"/>`],
+alice1:['#bfe3ee','#e6f4f1',`<circle cx="270" cy="40" r="20" fill="#ffe08a"/><path d="M0 120 C100 110 200 125 320 115 V200 H0Z" fill="#7fb069"/><path d="M0 150 C120 140 220 160 320 150 V170 C220 180 100 165 0 172Z" fill="#5aa9c9"/><rect x="40" y="60" width="10" height="64" fill="#6d4b3a"/><circle cx="45" cy="56" r="30" fill="#4f8a3c"/><path d="M98 128 L118 88 L138 128Z" fill="#3d7ec7"/><circle cx="118" cy="80" r="10" fill="#f6d6bd"/><path d="M106 80 C106 64 130 64 130 80 L132 96 C126 90 110 90 104 96Z" fill="#f2c94c"/><rect x="104" y="96" width="28" height="6" fill="#fff"/><g transform="translate(210 104)"><ellipse cx="0" cy="10" rx="16" ry="12" fill="#fff"/><circle cx="14" cy="-2" r="9" fill="#fff"/><path d="M12 -10 C10 -30 16 -32 18 -10Z M18 -10 C20 -30 26 -30 22 -9Z" fill="#fff"/><circle cx="17" cy="-3" r="2" fill="#ff6b9a"/><rect x="-6" y="0" width="14" height="10" fill="#c0392b"/><circle cx="-18" cy="6" r="6" fill="#f2c14e" stroke="#9a7b1f"/></g>`],
+alice2:['#2f4a3a','#0e1a14',`<path d="M0 60 C60 40 120 70 180 50 C240 30 290 60 320 50 V200 H0Z" fill="#2f6b3c"/><ellipse cx="160" cy="150" rx="64" ry="28" fill="#0a0a0a"/><ellipse cx="160" cy="146" rx="54" ry="20" fill="#1a1410"/><circle cx="168" cy="134" r="7" fill="#fff"/><g fill="#f2c94c" opacity=".8"><circle cx="70" cy="90" r="3"/><circle cx="250" cy="100" r="3"/><circle cx="120" cy="70" r="2"/></g><path d="M150 176 C150 190 170 190 170 176" stroke="#f2c94c" stroke-width="3" fill="none"/>`],
+holmes1:['#8fa3ad','#46565e',`<rect x="40" y="20" width="240" height="160" fill="#c7d3d8" opacity=".5"/><path d="M40 100 H280 M160 20 V180" stroke="#2b3236" stroke-width="6"/><rect x="40" y="20" width="240" height="160" fill="none" stroke="#2b3236" stroke-width="10"/><g fill="#1b2023"><path d="M120 200 C120 150 140 128 168 124 C150 118 146 96 152 84 C156 70 176 64 190 72 C204 80 206 98 200 110 L208 116 L198 120 C196 132 186 134 178 132 C200 140 214 160 214 200Z"/><path d="M144 82 C150 56 196 56 204 80 L214 84 L144 88Z"/><path d="M204 112 L232 118 C236 118 238 126 232 128 L226 128 L226 120 L204 118Z"/></g><g fill="#fff" opacity=".35"><circle cx="242" cy="104" r="6"/><circle cx="252" cy="92" r="8"/><circle cx="262" cy="76" r="10"/></g>`],
+holmes2:['#3a2a3a','#1c141c',`<ellipse cx="160" cy="100" rx="70" ry="86" fill="#c9a24a"/><ellipse cx="160" cy="100" rx="60" ry="76" fill="#f3e6d1"/><path d="M128 176 C128 140 140 128 156 124 C142 118 138 98 142 86 C146 70 170 64 184 76 C192 84 192 104 184 116 L190 122 C184 126 178 126 174 124 C192 132 196 150 196 176Z" fill="#5a3a4a"/><circle cx="174" cy="66" r="14" fill="#5a3a4a"/><g fill="#c9a24a"><circle cx="160" cy="12" r="6"/><circle cx="160" cy="188" r="6"/></g>`],
+treasure1:['#9fd3e6','#e9f6fa',`<path d="M0 130 H320 V200 H0Z" fill="#2b7fa3"/><path d="M0 140 C40 136 80 144 120 140 C160 136 200 146 240 140 C280 134 300 142 320 140" stroke="#bfe3ee" stroke-width="3" fill="none"/><path d="M160 130 L200 70 H320 V130Z" fill="#a08263"/><rect x="220" y="44" width="80" height="40" fill="#efe3cf"/><path d="M214 46 L260 22 L306 46Z" fill="#5a3a2a"/><rect x="236" y="56" width="12" height="12" fill="#ffd27a"/><rect x="270" y="56" width="12" height="12" fill="#ffd27a"/><path d="M196 50 H214 M206 50 V60" stroke="#4a3426" stroke-width="3"/><rect x="190" y="60" width="32" height="22" fill="#e6c88f" stroke="#4a3426" stroke-width="2"/><path d="M196 76 L206 64 L216 76Z" fill="#4a3426"/><path d="M60 110 L66 96 L72 110Z M90 116 L94 106 L98 116Z" fill="#fff"/>`],
+treasure2:['#1b2a3a','#0b1218',`<circle cx="60" cy="40" r="14" fill="#f3e6b0"/><rect x="0" y="150" width="320" height="50" fill="#3a2e24"/><rect x="40" y="70" width="70" height="80" fill="#6d4b3a"/><rect x="50" y="80" width="22" height="26" fill="#ffd27a"/><g transform="translate(150 70)" fill="#0b0f12"><path d="M20 80 C18 40 30 20 46 18 C40 10 42 -4 54 -6 C66 -8 72 4 68 14 C80 18 90 40 88 80Z"/><path d="M46 0 C38 10 36 24 40 30" stroke="#0b0f12" stroke-width="4" fill="none"/></g><g transform="translate(222 120)"><rect width="56" height="30" rx="3" fill="#8b5a2b"/><rect y="10" width="56" height="4" fill="#c9a24a"/><circle cx="10" cy="34" r="8" fill="#3a2e24" stroke="#c9a24a"/><path d="M56 22 L84 34" stroke="#8b5a2b" stroke-width="4"/></g><circle cx="130" cy="96" r="7" fill="#ffd27a"/><path d="M130 82 V89" stroke="#888" stroke-width="2"/>`],
+hong1:['#0e1b3a','#24345e',`<circle cx="240" cy="54" r="30" fill="#f6efc8"/><g fill="#fff" opacity=".7"><circle cx="40" cy="30" r="1.5"/><circle cx="90" cy="60" r="1.5"/><circle cx="150" cy="24" r="1.5"/><circle cx="290" cy="110" r="1.5"/></g><path d="M0 120 C40 112 70 100 110 104 C150 100 180 112 210 118 H320 V200 H0Z" fill="#141f38"/><path d="M10 110 C60 96 130 96 180 110 L170 116 C130 106 60 106 20 116Z" fill="#2c2c34"/><rect x="40" y="114" width="120" height="34" fill="#3b3a44"/><rect x="0" y="160" width="320" height="40" fill="#5a5560"/><g fill="#0a0d16" transform="translate(220 96)"><circle cx="0" cy="0" r="8"/><path d="M-10 10 H10 L14 46 H-14Z"/><path d="M-12 46 L-18 66 M12 46 L18 66" stroke="#0a0d16" stroke-width="6"/><path d="M8 14 L40 -20" stroke="#cfd6e6" stroke-width="3"/></g>`],
+hong2:['#d8dfd2','#9fae9a',`<path d="M0 120 L60 60 L120 120Z" fill="#7c8f78"/><path d="M80 130 L170 40 L260 130Z" fill="#5f7560"/><path d="M200 130 L270 70 L320 110 V130Z" fill="#7c8f78"/><rect y="118" width="320" height="82" fill="#e6ebe1" opacity=".8"/><path d="M0 150 C80 140 160 156 320 146" stroke="#fff" stroke-width="10" opacity=".6" fill="none"/><path d="M230 40 C250 50 280 46 300 30" stroke="#3a2e24" stroke-width="5" fill="none"/><g transform="translate(262 32)" fill="#111"><ellipse cx="0" cy="0" rx="12" ry="7"/><circle cx="10" cy="-5" r="5"/><path d="M14 -5 L20 -3 L14 -2Z" fill="#555"/><path d="M-8 0 L-20 6 L-6 4Z"/></g><g fill="#2b2b2b" transform="translate(110 150)"><circle cx="0" cy="-26" r="6"/><path d="M-8 -18 H8 L10 6 H-10Z"/></g>`],
+qixia1:['#f2d7a6','#c98b5a',`<path d="M0 90 L70 30 L140 90Z" fill="#a8744d"/><path d="M120 100 L210 20 L300 100Z" fill="#8a5a3a"/><path d="M0 200 V130 C80 110 200 140 320 120 V200Z" fill="#6d4b3a"/><path d="M20 190 C120 150 200 150 300 130" stroke="#d9b27c" stroke-width="16" fill="none"/><g transform="translate(70 130)"><rect width="46" height="34" rx="4" fill="#9b2c2c"/><path d="M-4 0 L23 -12 L50 0Z" fill="#f2c14e"/><path d="M-20 22 H66" stroke="#4a3426" stroke-width="4"/></g><g fill="#7a1f1f" transform="translate(200 90)"><circle cx="0" cy="0" r="8"/><path d="M-6 8 L10 10 L4 36 L-12 30Z"/><path d="M4 36 L20 52 M-10 30 L-24 44" stroke="#7a1f1f" stroke-width="6"/><path d="M8 12 L48 -14" stroke="#e8eef6" stroke-width="3"/></g><g fill="#2b2b2b"><circle cx="270" cy="150" r="6"/><circle cx="250" cy="160" r="6"/></g>`],
+qixia2:['#1c1630','#3a2c55',`<circle cx="230" cy="60" r="40" fill="#f6e7b0"/><path d="M0 150 C40 140 60 120 100 118 C140 120 150 138 190 140 C230 138 250 124 290 122 L320 124 V200 H0Z" fill="#14101f"/><path d="M60 122 C90 104 130 104 160 122 L150 128 C120 116 96 116 70 128Z" fill="#2a2240"/><path d="M190 132 C220 116 260 116 290 132 L280 138 C254 128 226 128 200 138Z" fill="#2a2240"/><g fill="#0a0812" transform="translate(196 52)"><circle cx="0" cy="0" r="7"/><path d="M-4 6 L20 14 L10 22 L-14 16Z"/><path d="M20 14 L40 6 M-14 16 L-34 30" stroke="#0a0812" stroke-width="5"/><path d="M-6 6 C-24 -6 -40 0 -52 -6" stroke="#0a0812" stroke-width="3" fill="none"/></g>`]
+};
+const art=(k,lab)=>{const a=ART[k];return a?SC(a[0],a[1],a[2],lab||k):''};
+const PT=o=>`<svg viewBox="0 0 120 150" role="img" aria-label="${o.n}"><rect width="120" height="150" rx="10" fill="${o.bg}"/>${o.back||''}<path d="M16 150 C20 110 100 110 104 150Z" fill="${o.coat}"/><circle cx="60" cy="72" r="26" fill="${o.skin}"/>${o.hair||''}<circle cx="51" cy="72" r="2.6" fill="${o.eye||'#222'}"/><circle cx="69" cy="72" r="2.6" fill="${o.eye||'#222'}"/>${o.extra||''}</svg>`;
+const H={updo:c=>`<circle cx="60" cy="40" r="13" fill="${c}"/><path d="M34 70 C32 42 88 42 86 70 C80 54 40 54 34 70Z" fill="${c}"/>`,short:c=>`<path d="M34 66 C34 40 86 40 86 66 C78 52 42 52 34 66Z" fill="${c}"/>`,long:c=>`<path d="M32 72 C30 38 90 38 88 72 L94 108 C80 100 84 72 80 60 C66 52 54 52 40 60 C36 72 40 100 26 108Z" fill="${c}"/><rect x="36" y="50" width="48" height="5" rx="2" fill="#2b5fa8"/>`,knot:c=>`<path d="M34 66 C34 40 86 40 86 66 C78 52 42 52 34 66Z" fill="${c}"/><circle cx="60" cy="40" r="8" fill="${c}"/>`};
+const CHARS={
+mrsb:{n:'베넷 부인',d:'딸 다섯을 좋은 집에 시집보내는 게 인생의 목표',p:{bg:'#ffd9e2',coat:'#c05a6e',skin:'#f0c9a6',hair:H.updo('#6b4a33')+`<path d="M40 40 C50 30 70 30 80 40" stroke="#fff" stroke-width="4" fill="none"/>`}},
+mrb:{n:'베넷 씨',d:'말수 적고 아내 말을 놀리듯 받아넘기는 신사',p:{bg:'#e8dcc8',coat:'#3c3c46',skin:'#f0c9a6',hair:H.short('#9a9a9a'),extra:`<circle cx="51" cy="72" r="6" fill="none" stroke="#444" stroke-width="1.5"/><circle cx="69" cy="72" r="6" fill="none" stroke="#444" stroke-width="1.5"/>`}},
+alice:{n:'앨리스',d:'호기심 많고, 그림 없는 책은 질색인 아이',p:{bg:'#cfe8f3',coat:'#3d7ec7',skin:'#f6d6bd',hair:H.long('#f2c94c'),extra:`<path d="M40 130 H80 V150 H40Z" fill="#fff"/>`}},
+rabbit:{n:'흰 토끼',d:'분홍 눈에 회중시계를 든, 늘 늦는 토끼',p:{bg:'#ffe3ef',coat:'#c0392b',skin:'#ffffff',eye:'#ff6b9a',back:`<path d="M44 52 C36 10 50 6 54 50Z M66 50 C70 6 84 10 76 52Z" fill="#fff"/><path d="M47 46 C42 20 49 18 51 46Z M69 46 C71 18 78 20 73 46Z" fill="#ffc0d6"/>`,extra:`<circle cx="90" cy="128" r="10" fill="#f2c14e" stroke="#9a7b1f" stroke-width="2"/>`}},
+holmes:{n:'셜록 홈스',d:'감정보다 관찰과 추리를 믿는 탐정',p:{bg:'#c7d3d8',coat:'#5a5046',skin:'#efd2b6',hair:`<path d="M32 62 C32 34 88 34 88 62Z" fill="#8b7355"/><rect x="28" y="58" width="64" height="6" rx="3" fill="#6d5a40"/>`,extra:`<path d="M66 88 L88 92 C92 92 92 98 88 98 L82 98 L82 94 L66 92Z" fill="#3a2a1a"/>`}},
+irene:{n:'아이린 애들러',d:"홈스가 '그 여자'라고만 부르는 사람",p:{bg:'#e9d6e6',coat:'#5a3a4a',skin:'#f3d9c4',hair:H.updo('#2b1a1a'),extra:`<circle cx="60" cy="118" r="4" fill="#c9a24a"/>`}},
+jim:{n:'여관집 아들',d:'애드미럴 벤보 여관에서 이야기를 시작하는 소년',p:{bg:'#d6ecf3',coat:'#7a5a3c',skin:'#f0c9a6',hair:H.short('#8b5a2b')+`<path d="M34 54 C40 40 80 40 86 54 L92 56 L30 56Z" fill="#3a5a7a"/>`}},
+seaman:{n:'칼자국 뱃사람',d:'뺨에 칼자국이 있는 갈색 피부의 늙은 선원',p:{bg:'#b9c7d6',coat:'#2b4f7a',skin:'#a7744d',hair:H.short('#3a2e24')+`<path d="M84 70 C96 80 96 100 90 112" stroke="#3a2e24" stroke-width="5" fill="none"/>`,extra:`<path d="M64 66 L76 84" stroke="#e6e0e0" stroke-width="3"/>`}},
+gildong:{n:'홍길동',d:'둔갑술과 칼솜씨를 지닌, 이름을 떳떳이 부르고 싶은 청년',p:{bg:'#c9d3ea',coat:'#e9e4d6',skin:'#f0c9a6',hair:H.knot('#111')+`<rect x="34" y="52" width="52" height="5" fill="#2c2c34"/>`,extra:`<path d="M22 150 L40 110" stroke="#cfd6e6" stroke-width="4"/>`}},
+tukjae:{n:'자객 특재',d:'돈을 받고 길동을 노린 자객',p:{bg:'#9aa39a',coat:'#222',skin:'#e6c3a4',hair:`<path d="M30 76 C28 36 92 36 90 76 C84 50 36 50 30 76Z" fill="#222"/>`,extra:`<path d="M36 78 L84 78 L80 94 C70 100 50 100 40 94Z" fill="#222"/>`}},
+zhanzhao:{n:'전조',d:'억울한 백성을 지나치지 못하는 남쪽의 협객',p:{bg:'#f2d7a6',coat:'#9b2c2c',skin:'#f0c9a6',hair:H.knot('#111'),extra:`<path d="M96 150 L104 100" stroke="#e8eef6" stroke-width="4"/><rect x="98" y="96" width="10" height="4" fill="#c9a24a"/>`}},
+baozheng:{n:'포청천',d:'개봉부의 청렴한 판관',p:{bg:'#e6d3b0',coat:'#2b2b2b',skin:'#4a3a32',hair:`<rect x="32" y="36" width="56" height="18" rx="3" fill="#111"/><rect x="14" y="44" width="92" height="5" fill="#111"/>`,eye:'#fff',extra:`<path d="M55 58 a6 6 0 1 0 10 0 a5 5 0 1 1 -10 0" fill="#f2c14e"/>`}},
+baiyutang:{n:'백옥당',d:'함공도 다섯 쥐 가운데 가장 젊은 금모서',p:{bg:'#d9d3ea',coat:'#f4f1ea',skin:'#f3d9c4',hair:H.knot('#1a1a1a'),extra:`<path d="M82 120 L104 104 L106 128Z" fill="#c9a24a"/>`}}
+};
+const EP={
+'pp:0':{t:'1화 · 네더필드의 소문',art:'pp1',scene:'네더필드 파크',chars:['mrsb'],hook:'다음 화 예고. 네더필드에 들어온 사람은 과연 누구일까요?',q:{type:'predict',q:'네더필드 파크에 들어온 사람은 누구일까요?',o:['은퇴한 늙은 장군','돈 많은 독신 청년','베넷 씨의 먼 친척'],a:1}},
+'pp:1':{t:'2화 · 들어 줄 생각은 있소',art:'pp2',scene:'베넷 가의 거실',chars:['mrb'],hook:'시안은 여기까지예요. 실제 앱에서는 다음 화에 무도회가 열려요.',q:{type:'quiz',q:'부인의 소식에 베넷 씨는 처음에 어떻게 했나요?',o:['크게 기뻐했다','아무 대답도 하지 않았다','화를 냈다'],a:1}},
+'alice:0':{t:'1화 · 분홍 눈의 흰 토끼',art:'alice1',scene:'강둑의 오후',chars:['alice','rabbit'],hook:'다음 화 예고. 토끼는 혼잣말로 무슨 말을 할까요?',q:{type:'predict',q:'흰 토끼가 혼잣말로 한 말은?',o:['여기가 어디지?','배고파!','아이고, 늦겠어!'],a:2}},
+'alice:1':{t:'2화 · 늦겠어!',art:'alice2',scene:'토끼 굴 입구',chars:[],hook:'시안은 여기까지예요. 다음 화에서 앨리스는 토끼 굴로 뛰어들어요.',q:{type:'quiz',q:'토끼의 혼잣말을 들은 앨리스는?',o:['깜짝 놀라 도망쳤다','언니를 깨웠다','별로 이상하다고 생각하지 않았다'],a:2}},
+'holmes:0':{t:'1화 · 그 여자',art:'holmes1',scene:'베이커 가의 창',chars:['holmes'],hook:'다음 화 예고. 홈스가 그녀에게 품은 감정은 무엇일까요?',q:{type:'predict',q:"홈스가 '그 여자'라고 부르는 사람은?",o:['아이린 애들러','허드슨 부인','왓슨의 아내'],a:0}},
+'holmes:1':{t:'2화 · 추리하는 기계',art:'holmes2',scene:'카메오 속 초상',chars:['irene'],hook:'시안은 여기까지예요. 다음 화에서 보헤미아 왕이 찾아와요.',q:{type:'quiz',q:'홈스가 아이린 애들러에게 느낀 감정은?',o:['첫눈에 반했다','사랑은 아니었다','두려움'],a:1}},
+'treasure:0':{t:'1화 · 애드미럴 벤보 여관',art:'treasure1',scene:'바닷가 여관',chars:['jim'],hook:'다음 화 예고. 칼자국 난 뱃사람이 여관 문 앞에 나타나요.',q:{type:'predict',q:'뱃사람이 손수레에 싣고 온 것은?',o:['보물 지도','선원 상자','앵무새 새장'],a:1}},
+'treasure:1':{t:'2화 · 칼자국 뱃사람',art:'treasure2',scene:'밤의 손님',chars:['seaman'],hook:'시안은 여기까지예요. 다음 화에서 뱃사람은 노래를 부르며 럼주를 찾아요.',q:{type:'quiz',q:'뱃사람의 뺨에는 무엇이 있었나요?',o:['문신','안대','칼자국'],a:2}},
+'hong:0':{t:'1화 · 서자로 태어난 아이',art:'hong1',scene:'달 밝은 마당',chars:['gildong'],hook:'다음 화 예고. 그날 밤, 까마귀가 울어요.',q:{type:'predict',q:'다음 화에서 길동을 노리는 것은?',o:['자객','호랑이','관군'],a:0}},
+'hong:1':{t:'2화 · 자객을 물리치다',art:'hong2',scene:'둔갑술의 산골',chars:['tukjae'],hook:'시안은 여기까지예요. 다음 화에서 길동은 활빈당을 모아요.',q:{type:'quiz',q:'길동이 자객을 물리칠 때 쓴 재주는?',o:['활쏘기','둔갑술','독약'],a:1}},
+'qixia:0':{t:'1화 · 남쪽의 협객',art:'qixia1',scene:'산길의 가마',chars:['zhanzhao','baozheng'],hook:'다음 화 예고. 황제 앞에서 전조가 솜씨를 보여요.',q:{type:'predict',q:'황제가 전조에게 붙여 줄 별명은?',o:['남쪽 호랑이','어전 고양이','하늘의 매'],a:1}},
+'qixia:1':{t:'2화 · 어전의 고양이',art:'qixia2',scene:'달밤의 궁궐 지붕',chars:['baiyutang'],hook:'시안은 여기까지예요. 다음 화에서 고양이와 쥐가 맞붙어요.',q:{type:'quiz',q:'전조의 별호를 듣고 언짢아한 이들은?',o:['황제의 신하들','포 판관','함공도의 다섯 쥐, 오서'],a:2}}
+};
+LIB.forEach(x=>x.ch?.forEach((c,j)=>{const e=EP[x.id+':'+j];if(e)c.t=e.t}));
+const EPKEYS=Object.keys(EP);
+let prog=Object.assign({done:{},gold:{},ans:{},rev:{},quest:null,streak:0,last:'',best:0},LS('listen.prog',{}));
+const saveProg=()=>LW('listen.prog',prog);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const charOwned=()=>{const s=new Set();EPKEYS.forEach(k=>{if(prog.done[k])EP[k].chars.forEach(c=>s.add(c))});return s};
+function badges(){const done=Object.keys(prog.done).length,qok=EPKEYS.filter(k=>EP[k].q.type==='quiz'&&prog.ans[k]===EP[k].q.a).length,pok=EPKEYS.some(k=>EP[k].q.type==='predict'&&prog.rev[k]&&prog.ans[k]===EP[k].q.a),cards=done+charOwned().size;
+ return [['첫 화 완주',done>=1],['퀴즈 3개 정답',qok>=3],['예측 적중',pok],['3일 연속 듣기',prog.best>=3],['카드 10장',cards>=10],['황금 카드',Object.keys(prog.gold).length>0]]}
+function finishEp(x,c){const k=x.id+':'+c,e=EP[k];if(!e)return;const fresh=!prog.done[k];prog.done[k]=today();
+ const t=today();if(prog.last!==t){prog.streak=prog.last===yest()?prog.streak+1:1;prog.last=t;prog.best=Math.max(prog.best,prog.streak)}
+ const prev=x.id+':'+(c-1);if(EP[prev]?.q.type==='predict'&&prog.ans[prev]!=null&&!prog.rev[prev]){prog.rev[prev]=1;if(prog.ans[prev]===EP[prev].q.a)prog.gold[prev]=1}
+ prog.quest={k,fresh,prev:EP[prev]?.q.type==='predict'&&prog.rev[prev]?prev:null};saveProg();drawView()}
+function questHTML(){const qs=prog.quest;if(!qs||!EP[qs.k])return '';const e=EP[qs.k],q=e.q,ans=prog.ans[qs.k];
+ const cards=[`<span class="tag">장면 카드 · ${esc(e.scene)}</span>`,...e.chars.map(c=>`<span class="tag">캐릭터 카드 · ${esc(CHARS[c].n)}</span>`)].join('');
+ let pv='';if(qs.prev){const pe=EP[qs.prev];const ok=prog.ans[qs.prev]===pe.q.a;pv=`<p class="qr">${ok?'지난 예측이 맞았어요. 그 화의 장면 카드가 황금 카드가 됐어요.':`지난 예측은 빗나갔어요. 정답은 "${esc(pe.q.o[pe.q.a])}"였어요.`}</p>`}
+ let body;if(ans==null)body=`<p class="qq">${q.type==='predict'?'다음 화 예측':'퀴즈'} · ${esc(q.q)}</p><div class="opts">${q.o.map((o,i)=>`<button class="chip" data-qa="${i}">${esc(o)}</button>`).join('')}</div><p class="qn">안 풀어도 다음 화는 그대로 이어져요.</p>`;
+ else if(q.type==='predict')body=`<p class="qr">"${esc(q.o[ans])}"를 골랐어요. 다음 화를 들으면 맞았는지 알려 드려요.</p>`;
+ else body=`<p class="qr">${ans===q.a?'정답이에요. 이 화의 장면 카드가 황금 카드가 됐어요.':`아쉬워요. 정답은 "${esc(q.o[q.a])}"였어요.`}</p>`;
+ return `<div class="quest"><p class="qh">${esc(e.t)} 완료${qs.fresh?' · 새 카드를 모았어요':''}</p><div>${cards}</div>${pv}${body}</div>`}
+function answer(i){const qs=prog.quest;if(!qs)return;const q=EP[qs.k].q;if(prog.ans[qs.k]!=null)return;prog.ans[qs.k]=i;if(q.type==='quiz'&&i===q.a)prog.gold[qs.k]=1;saveProg();$('quest').innerHTML=questHTML();if(st.tab==='book')drawView()}
+function collHTML(){const owned=charOwned(),b=badges();const sc=EPKEYS.length,cc=Object.keys(CHARS).length,have=Object.keys(prog.done).length+owned.size;
+ const book=k=>LIB.find(x=>x.id===k.split(':')[0]);
+ return `<div class="panel coll"><h3>내 카드 모음</h3>
+<div class="stats"><div><b>${prog.streak||0}일</b><span>연속 듣기</span></div><div><b>${have} / ${sc+cc}</b><span>모은 카드</span></div><div><b>${b.filter(x=>x[1]).length} / ${b.length}</b><span>배지</span></div></div>
+<div class="badges">${b.map(([n,ok])=>`<span class="bd ${ok?'on':''}">${esc(n)}</span>`).join('')}</div>
+<p>한 화를 끝까지 들으면 그 화의 장면 카드와 처음 나온 인물의 캐릭터 카드가 모여요. 화 끝 퀴즈를 맞히거나 다음 화 예측이 맞으면 장면 카드가 황금 카드로 바뀌어요. 그림은 시안용으로 직접 그린 자리표시예요.</p>
+<h4>장면 카드</h4><div class="cards">${EPKEYS.map(k=>{const e=EP[k],x=book(k);return prog.done[k]?`<figure class="cd ${prog.gold[k]?'gold':''}">${art(e.art,e.scene)}<figcaption><b>${esc(e.scene)}</b><span>${esc(x.ko_t||x.title)} · ${esc(e.t.split(' · ')[0])}</span></figcaption></figure>`:`<figure class="cd lock"><div class="ph">?</div><figcaption><b>잠긴 장면</b><span>${esc(x.ko_t||x.title)} ${esc(e.t.split(' · ')[0])}을 들으면 열려요</span></figcaption></figure>`}).join('')}</div>
+<h4>캐릭터 카드</h4><div class="cards ch">${Object.entries(CHARS).map(([id,c])=>owned.has(id)?`<figure class="cd">${PT(Object.assign({n:c.n},c.p))}<figcaption><b>${esc(c.n)}</b><span>${esc(c.d)}</span></figcaption></figure>`:`<figure class="cd lock"><div class="ph tall">?</div><figcaption><b>잠긴 인물</b><span>어느 화에 나올까요</span></figcaption></figure>`).join('')}</div></div>`}
+const pngCache={};
+function artPng(k){if(pngCache[k])return Promise.resolve(pngCache[k]);return new Promise(res=>{try{const svg=art(k,'cover').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" ');const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.drawImage(img,-144,0,800,512);pngCache[k]=c.toDataURL('image/png');res(pngCache[k])}catch(e){res(null)}};img.onerror=()=>res(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){res(null)}})}
+
+let playing=false,gen=0,actx=null,mus=null,sleepT=null,sleepEnd=0,sleepMode=null,tick=null;
+const cur=()=>LIB.find(x=>x.id===st.id);
+const synth=window.speechSynthesis;
+let ctts=null,csample=null;
+window.claude?.use?.('tts').then(t=>{ctts=t;try{diag()}catch(e){}}).catch(()=>{});
+window.claude?.use?.('sample').then(s=>{csample=s;drawView()}).catch(()=>{});
+const vfor=l=>{const v=synth?.getVoices()||[];return v.find(x=>x.lang.toLowerCase().startsWith(l))||null};
+function say(text,lang,g){return new Promise((res,rej)=>{
+ if(eng==='claude'&&ctts){ctts.speak(text,{language:lang,rate:Math.min(1.5,Math.max(.7,st.rate))}).then(res,rej);return}
+ if(!synth){rej({code:'none'});return}
+ const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'ko-KR';const v=vfor(lang);if(v)u.voice=v;u.rate=st.rate;
+ u.onend=()=>res();u.onerror=e=>(e.error==='interrupted'||e.error==='canceled')?rej({code:'stopped'}):rej({code:e.error});synth.speak(u)})}
+function hush(){try{ctts?.stop()}catch(e){}try{synth?.cancel()}catch(e){}}
+
+/* ---------- bundled audio files ---------- */
+const AUD={"pp-0-o.mp3":{"d":34.2,"m":[[0,"s",0.0],[1,"s",7.08],[2,"s",21.42],[-1,"h",28.92]]},"pp-0-ok.mp3":{"d":71.14,"m":[[0,"s",0.0],[0,"k",7.29],[1,"s",14.98],[1,"k",29.62],[2,"s",47.66],[2,"k",55.33],[-1,"h",65.86]]},"pp-1-o.mp3":{"d":29.85,"m":[[0,"s",0.0],[1,"s",2.66],[2,"s",10.14],[3,"s",12.25],[4,"s",17.76],[5,"s",22.31],[-1,"h",24.25]]},"pp-1-ok.mp3":{"d":58.99,"m":[[0,"s",0.0],[0,"k",2.66],[1,"s",5.79],[1,"k",13.27],[2,"s",21.76],[2,"k",23.88],[3,"s",26.95],[3,"k",32.45],[4,"s",38.74],[4,"k",43.29],[5,"s",48.17],[5,"k",50.11],[-1,"h",53.39]]},"alice-0-o.mp3":{"d":41.2,"m":[[0,"s",0.0],[1,"s",19.3],[-1,"h",36.35]]},"alice-0-ok.mp3":{"d":80.91,"m":[[0,"s",0.0],[0,"k",19.3],[1,"s",38.44],[1,"k",55.49],[-1,"h",76.06]]},"alice-1-o.mp3":{"d":17.5,"m":[[0,"s",0.0],[-1,"h",11.86]]},"alice-1-ok.mp3":{"d":30.06,"m":[[0,"s",0.0],[0,"k",11.87],[-1,"h",24.43]]},"holmes-0-o.mp3":{"d":16.23,"m":[[0,"s",0.0],[1,"s",2.95],[2,"s",6.65],[-1,"h",10.96]]},"holmes-0-ok.mp3":{"d":29.88,"m":[[0,"s",0.0],[0,"k",2.95],[1,"s",6.65],[1,"k",10.34],[2,"s",16.17],[2,"k",20.48],[-1,"h",24.62]]},"holmes-1-o.mp3":{"d":27.09,"m":[[0,"s",0.0],[1,"s",4.18],[2,"s",11.66],[-1,"h",21.92]]},"holmes-1-ok.mp3":{"d":54.9,"m":[[0,"s",0.0],[0,"k",4.18],[1,"s",10.25],[1,"k",17.74],[2,"s",28.08],[2,"k",38.35],[-1,"h",49.73]]},"treasure-0-o.mp3":{"d":34.59,"m":[[0,"s",0.0],[-1,"h",29.15]]},"treasure-0-ok.mp3":{"d":63.88,"m":[[0,"s",0.0],[0,"k",29.14],[-1,"h",58.44]]},"treasure-1-o.mp3":{"d":30.27,"m":[[0,"s",0.0],[-1,"h",23.58]]},"treasure-1-ok.mp3":{"d":59.79,"m":[[0,"s",0.0],[0,"k",23.58],[-1,"h",53.1]]},"hong-0-o.mp3":{"d":48.44,"m":[[0,"s",0.0],[1,"s",5.02],[2,"s",13.48],[3,"s",15.76],[4,"s",22.98],[5,"s",31.22],[6,"s",37.17],[-1,"h",44.28]]},"hong-1-o.mp3":{"d":45.95,"m":[[0,"s",0.0],[1,"s",4.09],[2,"s",9.69],[3,"s",15.51],[4,"s",22.59],[5,"s",28.42],[6,"s",33.88],[-1,"h",40.62]]},"qixia-0-o.mp3":{"d":39.57,"m":[[0,"s",0.0],[1,"s",6.65],[2,"s",12.78],[3,"s",18.45],[4,"s",23.58],[5,"s",30.19],[-1,"h",34.81]]},"qixia-1-o.mp3":{"d":37.43,"m":[[0,"s",0.0],[1,"s",5.85],[2,"s",12.57],[3,"s",16.39],[4,"s",22.65],[5,"s",26.74],[-1,"h",32.14]]},"podguide-0-o.mp3":{"d":36.87,"m":[[0,"s",0.0],[1,"s",4.09],[2,"s",13.69],[3,"s",21.48],[4,"s",28.43]]},"newsguide-0-o.mp3":{"d":31.37,"m":[[0,"s",0.0],[1,"s",8.69],[2,"s",18.6],[3,"s",27.15]]}};
+const au=$('au');
+let eng=LS('listen.eng','file');if(!['file','claude','device'].includes(eng))eng='file';
+const trackName=x=>{const ok=x.lang==='en'&&st.hearKo&&AUD[`${x.id}-${st.c}-ok.mp3`];return `${x.id}-${st.c}-${ok?'ok':'o'}.mp3`};
+const markT=(n,i)=>{const m=AUD[n]?.m.find(m=>m[0]===i&&m[1]==='s');return m?m[2]:0};
+const hasFile=x=>!!(x&&!x.music&&AUD[trackName(x)]);
+let quiet=0;
+function filePlay(){quiet=Date.now();const x=cur();const n=trackName(x);if(!AUD[n])return false;
+ if(au.dataset.n!==n){au.src='audio/'+n;au.dataset.n=n}
+ const t=markT(n,st.i);const go=()=>{try{au.currentTime=t}catch(e){}};
+ if(au.readyState>=1)go();else au.addEventListener('loadedmetadata',go,{once:true});
+ au.playbackRate=st.rate;const pr=au.play();
+ if(pr)pr.catch(e=>{if(e.name==='AbortError')return;playing=false;drawPlayer();$('tmsg').textContent=`음성 파일을 재생하지 못했어요 (${e.name}). 소리 테스트를 눌러 보세요.`});return true}
+au.addEventListener('timeupdate',()=>{if(!playing||eng!=='file')return;const ms_=AUD[au.dataset.n]?.m;if(!ms_)return;const t=au.currentTime+.05;let m=null;for(const x of ms_)if(x[2]<=t)m=x;
+ if(!m)return;if(m[1]==='h'){$('tmsg').textContent='다음 화 예고';return}if(m[0]!==st.i){st.i=m[0];pos[st.id+':'+st.c]=st.i;save();drawPlayer()}});
+au.addEventListener('ended',()=>{if(!playing||eng!=='file')return;const x=cur();if(!x)return;st.i=x.ch[st.c].s.length;finishEp(x,st.c);drawPlayer();
+ if(sleepMode==='ch'){stop();setSleep('off');$('tmsg').textContent='이 화가 끝나 멈췄어요';return}
+ if(st.c+1<x.ch.length){const g=gen;setTimeout(()=>{if(!playing||g!==gen)return;st.c++;st.i=0;save();drawView();ms();filePlay()},1000)}else{stop();st.i=0;pos[x.id+':'+st.c]=0;save();drawView();drawPlayer()}});
+au.addEventListener('pause',()=>{if(playing&&eng==='file'&&!au.ended&&!au.seeking&&Date.now()-quiet>1500){playing=false;drawPlayer()}});
+au.addEventListener('play',()=>{if(!playing&&eng==='file'){playing=true;drawPlayer()}});
+au.addEventListener('error',()=>{if(eng==='file'&&au.dataset.n){playing=false;drawPlayer();$('tmsg').textContent='음성 파일을 불러오지 못했어요. 소리 테스트를 눌러 보세요.'}});
+function diag(){const v=synth?.getVoices?.().length||0;$('diag').textContent=`음성 엔진 · 파일: 있음 · Claude 음성: ${ctts?'있음':'없음'} · 기기 음성: ${synth?(v?v+'개':'목소리 없음'):'없음'}`}
+async function soundTest(){const out=[];
+ try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.25);out.push('삐 소리: 보냄')}catch(e){out.push('삐 소리: 실패')}
+ try{const t=new Audio('audio/pp-0-o.mp3');t.volume=.9;await t.play();setTimeout(()=>t.pause(),1800);out.push('음성 파일: 재생됨')}catch(e){out.push(`음성 파일: 실패 (${e.name})`)}
+ out.push(ctts?'Claude 음성: 있음':'Claude 음성: 이 화면에 없음');out.push(synth?'기기 음성: 있음':'기기 음성: 이 화면에 없음');
+ $('tmsg').textContent=out.join(' · ')}
+/* ---------- translation ---------- */
+const tkey=(x,c,i)=>`${x.id}:${c}:${i}`;
+let devT=null;
+async function viaDevice(text,onp){if(!('Translator' in self))throw new Error('이 브라우저에는 기기 번역이 없어요');
+ const a=await Translator.availability({sourceLanguage:'en',targetLanguage:'ko'});if(a==='unavailable')throw new Error('이 기기에서는 기기 번역을 쓸 수 없어요');
+ if(!devT)devT=await Translator.create({sourceLanguage:'en',targetLanguage:'ko',monitor(m){m.addEventListener('downloadprogress',e=>onp?.(`번역 모델 내려받는 중 ${Math.round(e.loaded*100)}%`))}});
+ return await devT.translate(text)}
+const PROMPT=t=>`Translate this passage from a public-domain English classic into natural, literary Korean. Keep names and dialogue punctuation. Output only the Korean translation.\n\n${t}`;
+async function viaKey(text){const k=ai.key;if(!k)throw new Error('저장한 키가 없어요');let r,j;
+ if(ai.prov==='gemini'){const m=ai.model||'gemini-2.5-flash';r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text:PROMPT(text)}]}]})});j=await r.json();if(!r.ok)throw new Error(j?.error?.message||'번역 요청 실패');return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||''}
+ if(ai.prov==='claude'){r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','anthropic-beta':'server-side-fallback-2026-07-01'},body:JSON.stringify({model:ai.model||'claude-opus-5-6',max_tokens:4000,output_config:{effort:'low'},fallbacks:'default',messages:[{role:'user',content:PROMPT(text)}]})});j=await r.json();if(!r.ok)throw new Error(j?.error?.message||'번역 요청 실패');if(j.stop_reason==='refusal')throw new Error('이 부분은 번역을 거절했어요');return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')}
+ r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:ai.model||'gpt-4o-mini',messages:[{role:'user',content:PROMPT(text)}]})});j=await r.json();if(!r.ok)throw new Error(j?.error?.message||'번역 요청 실패');return j.choices?.[0]?.message?.content||''}
+async function viaClaudePreview(text){if(!csample)throw new Error('미리보기 번역을 쓸 수 없어요');const r=await csample(PROMPT(text),{modelTier:'default'});return r.text}
+const ENG={device:['기기 번역',viaDevice],key:['내 AI 키',viaKey],preview:['Claude 미리보기',viaClaudePreview]};
+async function translate(x,c,i,onp){const k=tkey(x,c,i);if(trc[k])return trc[k];const text=x.ch[c].s[i];
+ const order=ai.engine==='auto'?['device',...(ai.key?['key']:[]),...(csample?['preview']:[])]:[ai.engine];let last='';
+ for(const e of order){if(e==='sample')break;try{const out=(await ENG[e][1](text,onp)).trim();if(out){trc[k]={t:out,by:ENG[e][0]};LW('listen.tr',trc);return trc[k]}}catch(err){last=err?.message||String(err)}}
+ const pre=x.ch[c].ko?.[i];if(pre){trc[k]={t:pre,by:'예시 번역'+(last?` · ${last}`:'')};return trc[k]}
+ throw new Error(last||'번역할 수 없어요')}
+/* ---------- render ---------- */
+function drawTabs(){$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${st.tab===k}" data-t="${k}">${n}</button>`).join('')}
+function card(x){const chs=x.music?`<button data-p="${x.id}" data-c="0" class="${st.id===x.id?'on':''}">재생</button>`:x.ch.map((c,j)=>{const p=pos[x.id+':'+j];const pr=p?` · ${Math.round(p/c.s.length*100)}%`:'';return `<button data-p="${x.id}" data-c="${j}" class="${st.id===x.id&&st.c===j?'on':''}">${esc(c.t)}${pr}</button>`}).join('');
+ return `<div class="item"><div class="cover">${cov(x.k,64)}</div><div><h3>${esc(x.title)}</h3><p>${x.ko_t?esc(x.ko_t)+' · ':''}${esc(x.by)}</p><div>${x.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><div class="chs" style="margin-top:8px">${chs}</div></div></div>`}
+function aiPanel(){const dev='Translator' in self;return `<div class="panel"><h3>번역 엔진</h3>
+<p>기본은 크롬에 들어 있는 기기 번역이에요. 키도 돈도 필요 없고 휴대폰 안에서 번역해요. 문학 번역 품질을 높이고 싶으면 본인 AI 키를 넣을 수 있어요. 키는 이 기기에만 저장되고 우리 서버로는 가지 않아요. 번역할 때 이 기기에서 AI 회사로 바로 보내요.</p>
+<p class="st">이 브라우저의 기기 번역: <b id="devst">${dev?'확인 중':'없음'}</b> · 키: <b>${ai.key?'저장됨':'없음'}</b>${csample?' · Claude 미리보기 번역: <b>이 화면에서 사용 가능</b>':''}</p>
+<div class="set"><div class="opts" role="radiogroup" aria-label="번역 엔진">${[['auto','자동 (기기 번역 먼저)'],['device','기기 번역만'],['key','내 AI 키만'],...(csample?[['preview','Claude 미리보기']]:[])].map(([v,n])=>`<label><input type="radio" name="eng" value="${v}" ${ai.engine===v?'checked':''}>${n}</label>`).join('')}</div>
+<form id="kf"><label for="kp">AI 서비스</label><select id="kp">${[['gemini','Google Gemini (무료 등급 있음)'],['claude','Anthropic Claude'],['openai','OpenAI']].map(([v,n])=>`<option value="${v}" ${ai.prov===v?'selected':''}>${n}</option>`).join('')}</select>
+<label for="kk">API 키</label><input id="kk" type="password" autocomplete="off" spellcheck="false" placeholder="${ai.key?'저장된 키가 있어요. 바꾸려면 새로 입력':'키를 붙여 넣어 주세요'}">
+<label for="km">모델 이름 (비우면 기본값)</label><input id="km" autocomplete="off" spellcheck="false" value="${esc(ai.model)}" placeholder="gemini-2.5-flash · claude-opus-5-6 · gpt-4o-mini">
+<div class="opts"><button class="btn">키 저장</button><button type="button" class="btn2" id="kdel">키 지우기</button></div></form>
+<div class="msg" id="kmsg"></div>
+<p class="note" style="color:var(--soft)">이 미리보기 화면은 외부 서버 연결이 막혀 있어서 키 번역은 실제 앱에서 동작해요. 기기 번역도 이 틀 안에서는 막힐 수 있어요. 둘 다 안 되면 미리 넣어 둔 예시 번역을 보여 줘요.</p></div></div>`}
+function drawView(){const items=LIB.filter(x=>x.tab===st.tab);let h='';
+ if(st.tab==='book'){h=`<h3 class="cap">스테디셀러 영어 원문</h3><div class="list">${items.filter(x=>x.lang==='en').map(card).join('')}</div>
+<p class="st" style="margin:-4px 0 8px">한 화는 실제 앱에서 10~15분, 궁금한 장면에서 끊어요. 화가 끝나면 다음 화 예고를 들려주고 그대로 이어서 재생해요.</p>${collHTML()}<h3 class="cap">서가에 더 올릴 스테디셀러</h3><div class="shelf">${SHELF.map(([e,k,a,n])=>`<div class="sb"><h4>${esc(k)}</h4><div class="au">${esc(e)} · ${esc(a)}</div><div class="nt">${esc(n)}</div></div>`).join('')}</div>
+${aiPanel()}<h3 class="cap">한국어 무협 고전 (다시 쓴 예시)</h3><div class="list">${items.filter(x=>x.lang==='ko').map(card).join('')}</div>`;
+  $('view').innerHTML=h;bindAI();return}
+ if(st.tab==='pod')h=`<div class="panel"><h3>제작자 피드 등록</h3><p>직접 다 올리지 않아도 돼요. 제작자가 자기 RSS 주소를 등록하면, 실제 앱에서는 서버가 피드를 읽어 와 피드에 적힌 소유자 이메일로 확인 코드를 보내요. 시안에서는 등록 목록만 이 기기에 저장해요.</p>
+<form id="ff"><label for="fn">프로그램 이름</label><input id="fn" required placeholder="예: 퇴근길 무협 낭독"><label for="fu">RSS 피드 주소</label><input id="fu" required type="url" inputmode="url" placeholder="https://"><button class="btn">등록 요청</button></form><div class="msg" id="fmsg"></div>
+${feeds.length?`<p style="margin-top:12px"><b>등록 요청한 피드</b></p>`+feeds.map(f=>`<p>${esc(f.n)} · 소유 확인 대기 · <span style="overflow-wrap:anywhere">${esc(f.u)}</span></p>`).join(''):''}</div>`;
+ if(st.tab==='news')h=`<div class="panel"><h3>방송사 뉴스 팟캐스트를 연결해요</h3><p>기사를 가져와 읽어 주는 방식은 언론사 계약이 필요해서, 처음에는 언론사가 직접 내는 뉴스 팟캐스트 피드를 원래 주소에서 재생하는 방식이 안전해요.</p></div>`;
+ if(st.tab==='music')h=`<div class="panel"><h3>운전·출근용 배경 음악</h3><p>실제 서비스에서는 Musopen처럼 녹음까지 퍼블릭 도메인인 클래식과, 상업 이용이 허락된 CC 음원을 쓰면 돼요. 여기 두 곡은 이 페이지가 그 자리에서 만드는 예시예요.</p></div>`;
+ $('view').innerHTML=h+`<div class="list">${items.map(card).join('')}</div>`;
+ const ff=$('ff');if(ff)ff.addEventListener('submit',e=>{e.preventDefault();const n=$('fn').value.trim(),u=$('fu').value.trim();if(!/^https:\/\//.test(u)){$('fmsg').textContent='https로 시작하는 주소를 넣어 주세요';return}feeds.push({n,u});save();drawView();$('fmsg').textContent='등록 요청을 저장했어요. 실제 앱에서는 이때 소유자 이메일로 확인 코드가 가요.'})}
+function bindAI(){
+ if('Translator' in self)Translator.availability({sourceLanguage:'en',targetLanguage:'ko'}).then(a=>{const e=$('devst');if(e)e.textContent={available:'바로 사용 가능',downloadable:'처음 한 번 모델을 내려받아요',downloading:'내려받는 중',unavailable:'이 기기에서는 쓸 수 없음'}[a]||a}).catch(()=>{const e=$('devst');if(e)e.textContent='이 화면에서는 막혀 있음'});
+ document.querySelectorAll('input[name=eng]').forEach(r=>r.addEventListener('change',()=>{ai.engine=r.value;LW('listen.ai',ai)}));
+ $('kf').addEventListener('submit',e=>{e.preventDefault();const k=$('kk').value.trim();ai.prov=$('kp').value;ai.model=$('km').value.trim();if(k)ai.key=k;LW('listen.ai',ai);$('kk').value='';drawView();$('kmsg').textContent=k?'키를 이 기기에만 저장했어요':'서비스와 모델 설정을 저장했어요'});
+ $('kdel').addEventListener('click',()=>{ai.key='';LW('listen.ai',ai);drawView();$('kmsg').textContent='이 기기에서 키를 지웠어요'})}
+function drawPlayer(){const x=cur();const pc=$('pc');const ae=$('art');const ek=x&&EP[x.id+':'+st.c];
+ if(ek){if(ae.dataset.k!==x.id+':'+st.c){ae.innerHTML=art(ek.art,ek.scene);ae.dataset.k=x.id+':'+st.c}ae.hidden=false;ae.classList.toggle('gold',!!prog.gold[x.id+':'+st.c])}else{ae.hidden=true;ae.dataset.k=''}
+ $('quest').innerHTML=x&&!x.music&&prog.quest?.k?.startsWith(x.id+':')?questHTML():'';
+ if(!x){pc.innerHTML=cov('ro',84);$('txt').innerHTML='<p class="hint">작품을 고르면 여기서 문장을 따라가며 들어요. 문장을 누르면 그 자리부터 읽어요.</p>';drawCtl();return}
+ pc.innerHTML=cov(x.k,84);$('pt').textContent=x.title;
+ if(x.music){$('ps').textContent=x.by;$('txt').innerHTML=`<p class="hint">${playing?'음악이 흐르고 있어요':'재생을 누르면 시작해요'}</p>`;$('pb').style.width=playing?'100%':'0';$('pm1').textContent='생성 음악';$('pm2').textContent='';drawCtl();return}
+ const c=x.ch[st.c];$('ps').textContent=(x.ko_t?x.ko_t+' · ':'')+c.t;
+ $('txt').innerHTML=c.s.map((s,i)=>{const t=trc[tkey(x,st.c,i)]||(st.hearKo&&c.ko?.[i]?{t:c.ko[i],by:'예시 번역'}:null);const ko=(x.lang==='en'&&st.showKo&&t)?`<span class="ko">${esc(t.t)}<small>${esc(t.by)}</small></span>`:'';return `<p data-i="${i}" class="${i===st.i?'cur':''}">${esc(s)}${ko}</p>`}).join('');
+ const el=$('txt').querySelector('p.cur');if(el){const box=$('txt');box.scrollTop=el.offsetTop-box.offsetTop-40}
+ $('pb').style.width=(st.i/c.s.length*100)+'%';$('pm1').textContent=`${Math.min(st.i+1,c.s.length)} / ${c.s.length} 문장`;$('pm2').textContent=`${st.rate}배속`;drawCtl()}
+function drawCtl(){const x=cur();$('playsvg').innerHTML=playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('bplay').setAttribute('aria-label',playing?'일시정지':'재생');
+ const m=!!x?.music,en=x?.lang==='en';
+ $('tgs').innerHTML=en?`<button class="chip" data-x="tr1">이 문장 번역</button><button class="chip" data-x="trall">이 장 전체 번역</button><button class="chip" data-x="showko" aria-pressed="${st.showKo}">번역 같이 보기</button><button class="chip" data-x="hearko" aria-pressed="${st.hearKo}">한국어도 듣기</button>`:'';
+ $('voices').innerHTML='<b>음성</b>'+[['file','파일'],['claude','Claude 음성'],['device','기기 음성']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${eng===v}" ${m?'disabled':''}>${n}</button>`).join('')+'<button class="chip" data-x="test">소리 테스트</button>';diag();
+ $('speeds').innerHTML='<b>재생 속도</b>'+[0.8,1,1.25,1.5,2].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${st.rate===r}" ${m?'disabled':''}>${r}x</button>`).join('');
+ $('sleeps').innerHTML='<b>잠들기</b>'+[['15',15],['30',30],['60',60],['장 끝','ch'],['끄기','off']].map(([n,v])=>`<button class="chip" data-s="${v}" aria-pressed="${String(sleepMode)===String(v)}" ${m&&v==='ch'?'disabled':''}>${n}${typeof v==='number'?'분':''}</button>`).join('');
+ $('bprev').disabled=$('bnext').disabled=m}
+/* ---------- playback ---------- */
+async function loop(g){while(playing&&g===gen){const x=cur();if(!x||x.music)return;const c=x.ch[st.c];
+ if(st.i>=c.s.length){finishEp(x,st.c);drawPlayer();const ep=EP[x.id+':'+st.c];
+  if(sleepMode==='ch'){stop();setSleep('off');$('tmsg').textContent='이 화가 끝나 멈췄어요';return}
+  if(ep?.hook){try{await say(ep.hook,'ko',g)}catch(e){if(g!==gen)return}}
+  if(st.c+1<x.ch.length){await new Promise(r=>setTimeout(r,1200));if(g!==gen||!playing)return;st.c++;st.i=0;save();drawView();ms();continue}
+  stop();pos[x.id+':'+st.c]=0;st.i=0;save();drawView();drawPlayer();return}
+ drawPlayer();
+ try{await say(c.s[st.i],x.lang,g);if(g!==gen||!playing)return;
+  if(x.lang==='en'&&st.hearKo){try{const t=await translate(x,st.c,st.i,m=>$('tmsg').textContent=m);if(g!==gen||!playing)return;drawPlayer();await say(t.t,'ko',g)}catch(e){if(e?.code)throw e}}
+ }catch(e){if(g!==gen)return;if(e?.code&&e.code!=='stopped'&&e.code!=='viewer_stopped'){playing=false;drawPlayer();$('tmsg').textContent=`이 음성으로는 읽을 수 없어요 (${e.code}). 음성을 '파일'로 바꿔 보세요.`}return}
+ if(g!==gen||!playing)return;st.i++;pos[x.id+':'+st.c]=st.i;save()}}
+function musStart(m){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){$('tmsg').textContent='이 기기에서 소리를 낼 수 없어요';playing=false;return}
+ const out=actx.createGain();out.gain.value=0;out.connect(actx.destination);out.gain.linearRampToValueAtTime(.18,actx.currentTime+2);
+ const beat=60/m.bpm,len=beat*4;let n=0,next=actx.currentTime+.05;
+ const sch=()=>{while(next<actx.currentTime+1.5){const chd=m.ch[n%m.ch.length];chd.forEach((f,j)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=j?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,next);g.gain.linearRampToValueAtTime(.22,next+len*.3);g.gain.linearRampToValueAtTime(0,next+len*1.05);o.connect(g).connect(out);o.start(next);o.stop(next+len*1.1)});
+  for(let k=0;k<4;k++){const o=actx.createOscillator(),g=actx.createGain();const t=next+k*beat;o.frequency.value=chd[(k+n)%3]*2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+beat*.9);o.connect(g).connect(out);o.start(t);o.stop(t+beat)}
+  next+=len;n++}};sch();mus={out,iv:setInterval(sch,400)}}
+function musStop(){if(!mus)return;const {out,iv}=mus;clearInterval(iv);try{out.gain.cancelScheduledValues(actx.currentTime);out.gain.setValueAtTime(out.gain.value,actx.currentTime);out.gain.linearRampToValueAtTime(0,actx.currentTime+.6);setTimeout(()=>out.disconnect(),800)}catch(e){}mus=null}
+function play(){const x=cur();if(!x)return;playing=true;gen++;$('tmsg').textContent='';
+ if(x.music)musStart(x.music);else if(eng==='file'&&hasFile(x)){hush();filePlay()}else{au.pause();hush();loop(gen)}ms();drawPlayer()}
+function stop(){playing=false;gen++;hush();try{au.pause()}catch(e){}musStop();drawPlayer()}
+function ms(){const x=cur();if(!('mediaSession' in navigator)||!x)return;try{const ek=EP[x.id+':'+st.c];navigator.mediaSession.metadata=new MediaMetadata({title:ek?ek.t:x.title,artist:x.ko_t||x.title,album:x.by});if(ek)artPng(ek.art).then(u=>{if(u)try{navigator.mediaSession.metadata=new MediaMetadata({title:ek.t,artist:x.ko_t||x.title,album:x.by,artwork:[{src:u,sizes:'512x512',type:'image/png'}]})}catch(e){}});
+ navigator.mediaSession.setActionHandler('play',()=>{if(!playing)play()});navigator.mediaSession.setActionHandler('pause',stop);navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}
+function jump(i){const x=cur();if(!x||x.music)return;const L=x.ch[st.c].s.length;st.i=Math.max(0,Math.min(L-1,i));pos[x.id+':'+st.c]=st.i;save();if(playing&&eng==='file'&&hasFile(x)){try{au.currentTime=markT(au.dataset.n,st.i)}catch(e){}drawPlayer()}else if(playing){gen++;hush();const g=gen;setTimeout(()=>loop(g),80)}else drawPlayer()}
+const step=d=>jump(st.i+d);
+function setSleep(v){clearTimeout(sleepT);clearInterval(tick);sleepMode=null;$('tmsg').textContent='';
+ if(v==='off'){drawCtl();return}
+ if(v==='ch'){sleepMode='ch';$('tmsg').textContent='이 장이 끝나면 멈춰요';drawCtl();return}
+ const min=+v;sleepMode=min;sleepEnd=Date.now()+min*60000;
+ const show=()=>{const r=Math.max(0,sleepEnd-Date.now());$('tmsg').textContent=`${Math.floor(r/60000)}분 ${String(Math.floor(r/1000)%60).padStart(2,'0')}초 뒤에 멈춰요`};show();tick=setInterval(show,1000);
+ sleepT=setTimeout(()=>{stop();clearInterval(tick);sleepMode=null;$('tmsg').textContent='잠들기 타이머로 멈췄어요';drawCtl()},min*60000);drawCtl()}
+async function doTr(all){const x=cur();if(!x||x.lang!=='en')return;st.showKo=true;save();const c=x.ch[st.c];const idx=all?c.s.map((_,i)=>i):[st.i];
+ $('tmsg').textContent='번역하는 중';let done=0,err='';
+ for(const i of idx){try{await translate(x,st.c,i,m=>$('tmsg').textContent=m);done++;if(!playing)drawPlayer()}catch(e){err=e.message}}
+ $('tmsg').textContent=done?`${done}문장 번역했어요`:`번역하지 못했어요. ${err}`;drawPlayer()}
+document.addEventListener('click',e=>{const p=e.target.closest('#txt p[data-i]');if(p){jump(+p.dataset.i);return}
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.qa!=null){answer(+t.dataset.qa);return}
+ if(t.dataset.t){st.tab=t.dataset.t;save();drawTabs();drawView()}
+ else if(t.dataset.p){const id=t.dataset.p,c=+t.dataset.c;stop();const same=st.id===id&&st.c===c;st.id=id;st.c=c;if(!same){const x=cur();st.i=x.music?0:Math.min(pos[id+':'+c]||0,x.ch[c].s.length-1)}save();play();drawView()}
+ else if(t.dataset.r){st.rate=+t.dataset.r;save();au.playbackRate=st.rate;if(playing&&!cur()?.music&&eng!=='file')jump(st.i);else drawPlayer()}
+ else if(t.dataset.v){const was=playing;stop();eng=t.dataset.v;LW('listen.eng',eng);if(was)play();else drawCtl()}
+ else if(t.dataset.x==='test')soundTest();
+ else if(t.dataset.s){setSleep(t.dataset.s)}
+ else if(t.dataset.x==='tr1')doTr(false);else if(t.dataset.x==='trall')doTr(true);
+ else if(t.dataset.x==='showko'){st.showKo=!st.showKo;save();drawPlayer()}
+ else if(t.dataset.x==='hearko'){st.hearKo=!st.hearKo;save();if(playing&&eng==='file')filePlay();drawPlayer()}
+ else if(t.id==='bplay'){if(!cur()){st.id='pp';st.c=0;st.i=pos['pp:0']||0}playing?stop():play();drawView()}
+ else if(t.id==='bprev')step(-1);else if(t.id==='bnext')step(1)});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('bplay').click()}else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
+const T1=[['LibriVox','자원봉사자가 읽은 영어 고전 낭독. 오만과 편견, 셜록 홈스, 앨리스, 보물섬, 삼총사, 몬테크리스토 백작, 드라큘라 등 스테디셀러 대부분','<span class="ok">음원 자체가 퍼블릭 도메인.</span> 상업 앱에서 스트리밍·재배포 가능, 출처 표기 의무 없음. 원작 저작권은 미국 기준이라 한국 기준으로 한 번 더 확인'],
+['프로젝트 구텐베르크','같은 작품의 영어 원문 텍스트','본문 따라가기용 텍스트로 사용. 미국 기준 공유이고 위 작가들은 모두 1962년 이전 사망이라 한국에서도 공유'],
+['아오조라 문고','일본 고전 원문. 요시카와 에이지 『미야모토 무사시』 등','1962년 이전 사망 작가는 한국에서 공유. 낭독 음원이 없어 TTS와 번역 필요. 해외 서비스는 국가별 확인'],
+['위키문헌(한국어)','『홍길동전』 여러 판본과 고전소설 원문','원문은 공유. 이번엔 페이지를 직접 열지 못해 작품별 표시는 따로 확인 필요'],
+['공유마당(한국저작권위원회)','저작권이 끝난 국내 작품과 기증 작품','이번엔 사이트가 열리지 않아 오디오북 여부와 이용 조건을 확인하지 못함']];
+$('t1').innerHTML=T1.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const T4=[['크롬 기기 번역 (기본)','무료, 키 없음','크롬 138 이상 PC, 지원 기기의 안드로이드 크롬 161 이상. 첫 사용 때 모델을 내려받음. 사파리·파이어폭스·삼성 인터넷·앱 안 웹뷰는 안 됨. 문학 문장은 다소 딱딱함'],
+['Gemini 키 (무료 등급)','무료 한도 안에서 0원','구글 AI 스튜디오에서 키 발급. 무료 등급은 입력 내용이 구글 서비스 개선에 쓰일 수 있음. 한도를 넘으면 잠시 막힘'],
+['Claude · OpenAI 키','사용한 만큼 본인 결제','문학 번역 품질이 가장 좋음. 장편 한 권 통째 번역은 몇 달러 수준'],
+['예시 번역','없음','키도 기기 번역도 없을 때 시안이 보여 주는 미리 만든 번역']];
+$('t4').innerHTML=T4.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const C1=['한국에서는 1962년 이전에 세상을 떠난 작가의 작품은 저작권이 끝났고, 그 뒤에 떠난 작가는 사망 후 70년까지 보호돼요.',
+'원작이 공유여도 기존 한국어 번역본은 번역가의 저작권이 있어요. 그래서 원문을 그대로 들려주고, 번역은 듣는 사람이 자기 기기나 자기 AI로 그때그때 하는 방식이 깔끔해요.',
+'현대 무협은 거의 모두 보호 중이에요. 김용(2018년 사망), 고룡, 와룡생, 1960~90년대 한국 무협이 그래요. 홍명희 『임꺽정』도 2038년까지 보호돼요.',
+'무협 쪽 스테디셀러로는 『삼총사』 같은 검객 활극, 『삼국지연의』 영역본, 『미야모토 무사시』 일본어 원문, 『수호전』『칠협오의』 원문이 쓸 수 있는 후보예요.',
+'버로스의 화성 시리즈와 하워드의 코난은 작품은 공유여도 이름과 캐릭터 상표가 걸려 있어 제목·홍보에 그 이름을 크게 쓰는 건 피하는 게 안전해요.',
+'낭독 녹음을 맡기면 성우와 녹음 저작권·실연권 계약을, TTS를 쓰면 음성 엔진의 상업 이용 조건을 확인해야 해요.'];
+$('c1').innerHTML=C1.map(x=>`<li>${x}</li>`).join('');
+const T2=[['공개 RSS 피드 연결','Podcast Index API(무료 키)나 애플 검색 기능으로 찾고, 원래 주소의 음원을 그대로 재생','<span class="ok">일반 팟캐스트 앱이 하는 방식.</span> 음원을 내려받아 다시 올리거나 광고를 빼지 않기. 특정 플랫폼 독점 방송은 제외'],
+['제작자 직접 등록','제작자가 피드 주소를 등록하고, 피드의 소유자 이메일로 확인 코드를 받아 본인 확인','<span class="ok">콘텐츠를 혼자 채우지 않아도 되는 핵심 경로.</span> 등록 약관에 재생·표시 허락을 넣기'],
+['해외 방송 번역·더빙 후 재업로드','AI 번역이나 AI 더빙도 포함','<span class="warn">허락 없으면 침해.</span> 번역·더빙은 2차적저작물이라 원 권리자 허락이 필요. CC BY 방송은 출처 표기로 가능, ND는 번역 금지, NC는 상업 이용 금지'],
+['방송사 뉴스 팟캐스트','언론사가 직접 내는 뉴스 피드를 원래 주소에서 재생','<span class="ok">가능.</span> 제목·이미지 등 피드에 있는 그대로 보여 주기'],
+['기사 가져와 TTS로 읽기','언론사 기사 본문을 음성으로 변환','<span class="warn">언론사 계약 필요.</span> 단순 사실 전달만 보호에서 빠지고 보통 기사는 보호됨'],
+['공공누리 글 읽기','정부 보도자료 등','공공누리 1유형이면 출처 표시하고 상업 이용 가능. 글마다 유형 확인']];
+$('t2').innerHTML=T2.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const T3=[['Musopen','연주·녹음까지 퍼블릭 도메인인 클래식','<span class="ok">앱에 써도 됨.</span> 무료 회원은 하루 5곡 다운로드 제한, 연 55달러 회원은 무제한'],
+['위키미디어 공용','퍼블릭 도메인·CC 클래식 녹음','파일마다 라이선스가 달라 하나씩 확인. CC BY는 출처 표기'],
+['Jamendo','인디 음악 다수, API 제공','<span class="warn">API는 비상업용만 무료.</span> 광고·제휴 수익도 상업으로 봄, 상업은 별도 계약. 오프라인 저장 금지, 곡마다 링크와 출처 표기'],
+['Free Music Archive · ccMixter','CC 인디 음악','곡마다 라이선스가 달라요. NC가 붙은 곡은 수익 앱에 쓰면 안 되고, BY는 출처 표기'],
+['유튜브 오디오 보관함','배경 음악','대부분 유튜브 영상에 쓰라는 조건이라 별도 스트리밍 앱엔 맞지 않아요']];
+$('t3').innerHTML=T3.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+drawTabs();drawView();drawPlayer();
+}
+</script>
+</body>
+</html>
