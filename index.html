@@ -120,6 +120,25 @@ td:first-child{font-weight:700}
 h3.sh{font-size:24px;margin-top:22px}
 ul.c{padding-inline-start:20px;margin:8px 0}ul.c li{margin:4px 0}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft);font-weight:500;white-space:normal}.stack td:empty{display:none}}
+.txt p{position:relative}
+.sj{width:30px;height:30px;border-radius:50%;border:1.5px solid #5a4e53;background:transparent;color:#f1ecea;font-size:11px;vertical-align:middle;margin-inline-end:6px;padding:0;line-height:1}
+.txt p.cur .sj{background:var(--red);border-color:var(--red)}
+.w{cursor:pointer;border-radius:3px}.w:hover,.w.on{background:#4a3a40;color:#fff}
+.seltr{display:block;margin-top:6px;padding:8px 10px;border-radius:8px;background:#3a2a20;color:#ffe2b8;font-size:15px}
+.seltr small{display:block;color:#b39a85;font-size:12px;margin-top:2px}
+.sheet{position:fixed;inset-inline:12px;bottom:12px;max-width:520px;margin:0 auto;z-index:20;background:var(--k);color:#f1ecea;border:3px solid #fff;outline:3px solid var(--k);border-radius:16px;padding:14px 16px;box-shadow:6px 6px 0 #000}
+.sheet b{font-family:"Black Han Sans";font-weight:400;font-size:24px;color:var(--gold)}
+.sheet div{font-size:17px;margin:4px 0}.sheet small{color:#a99ea3;font-size:12px}
+.sheet button{position:absolute;top:10px;inset-inline-end:10px;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid #5a4e53;background:transparent;color:#f1ecea}
+.tip{font-size:13px;color:#a99ea3;margin:4px 0 0}
+.rcard{background:#f1ecea;color:var(--k);border-radius:14px;padding:16px;border:3px solid #fff;box-shadow:0 0 0 2px var(--k)}
+.rcard b{font-family:"Black Han Sans";font-weight:400;font-size:34px;color:var(--red);display:block}
+.rcard .ex{color:#5d5458;font-size:15px}.rcard .ex.big{font-size:18px;color:var(--k);font-weight:500}.rcard .ex mark{background:var(--gold);color:var(--k);padding:0 2px}
+.rcard .mean{font-size:19px;font-weight:700;color:var(--k)}.rcard .st{color:#5d5458}
+.rcard .btn2{color:var(--k);border-color:var(--k)}
+.wl{display:grid;gap:6px}
+.wi{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid light-dark(#d8d2d4,#3a3034)}
+.wi b{font-size:17px}.wi small{grid-column:2;color:var(--soft);font-size:12px}.wi button{grid-row:1/3;grid-column:3;min-height:40px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -130,8 +149,8 @@ ul.c{padding-inline-start:20px;margin:8px 0}ul.c li{margin:4px 0}
   <div class="brand">
    <div class="seal" aria-hidden="true">聽</div>
    <h1>이동 중 듣기</h1>
-   <p>저작권이 끝난 스테디셀러를 짧은 화로 나눠 영어 원문으로 듣고, 모르는 부분은 그 자리에서 번역해요. 한 화를 들을 때마다 장면 카드와 캐릭터 카드가 모여요.</p>
-   <p class="note">시안이에요. 영어 원문은 각 작품 첫머리 일부이고, 시안용 합성 음성 파일로 읽어요. 실제 앱에서는 LibriVox 낭독 음원을 틀고 문장 시간을 맞춰 본문을 따라가요.</p>
+   <p>이동하면서 고전으로 배우는 영어 듣기. 짧은 화를 영어 원문으로 듣고, 모르는 단어는 눌러서 내 단어장에 모아 간격을 두고 복습해요. 한 화를 마칠 때마다 장면 카드와 캐릭터 카드가 모여요.</p>
+   <p class="note">시안이에요. 영어 원문은 각 작품 첫머리 일부이고, 이 화면에서 쓸 수 있으면 Claude 음성으로, 아니면 시안용 합성 음성으로 읽어요. 실제 앱에서는 LibriVox 낭독 음원을 틀고 문장 시간을 맞춰 본문을 따라가요.</p>
   </div>
   <div class="player" aria-label="지금 재생 중">
    <div class="np"><div class="cover" id="pc"></div><div><h2 id="pt">듣고 싶은 작품을 골라 주세요</h2><div class="sub" id="ps">아래 서가에서 장을 누르면 재생해요</div></div></div>
@@ -147,11 +166,14 @@ ul.c{padding-inline-start:20px;margin:8px 0}ul.c li{margin:4px 0}
    </div>
    <div class="tg" id="tgs"></div>
    <div class="row" id="voices"></div>
+   <div class="row" id="cvoices"></div>
    <div class="row" id="speeds"><b>재생 속도</b></div>
    <div class="row" id="sleeps"><b>잠들기</b></div>
    <div class="timer" id="tmsg"></div>
    <div class="diag" id="diag"></div>
    <audio id="au" preload="none"></audio>
+  </div>
+  <div class="sheet" id="sheet" hidden role="dialog" aria-label="단어 뜻"><b id="shw"></b><div id="shm"></div><small id="shs"></small><div class="opts" style="margin-top:8px"><button class="btn" id="shadd">내 약점에 넣기</button><button class="btn2" id="shsay" style="position:static">발음 듣기</button></div><button id="shx">닫기</button>
   </div>
  </div>
 </header>
@@ -250,6 +272,17 @@ I remember him as if it were yesterday, as he came plodding to the inn door, his
 팟캐스트 인덱스나 애플의 검색 기능을 쓰면 수백만 개의 프로그램을 검색할 수 있어요.
 제작자는 자기 피드 주소를 등록하고, 피드에 적힌 이메일로 본인임을 확인받아요.
 남의 방송을 번역하거나 더빙해서 다시 올리려면, 그 방송의 권리자에게 먼저 허락을 받아야 해요.`)}]},
+{id:'poden',tab:'pod',lang:'en',k:'pod',title:'Commute Classics',ko_t:'출퇴근 고전 (시안용 영어 예시 방송)',by:'시안용으로 직접 쓴 영어 예시 에피소드',tags:['예시','영어 자막'],ch:[{t:'Ep. 1 · 왜 옛이야기는 지금도 새로울까',s:S(`Welcome to Commute Classics, a short show for listeners on the move.
+Today we ask a simple question: why do old stories still feel new?
+Many classic novels were first printed in small parts, one chapter at a time, in weekly magazines.
+Readers waited for the next part the way we wait for the next episode of a series.
+So the writers learned to end each part with a question you could not stop thinking about.
+Next time, we will listen to how Treasure Island keeps that promise.`),ko:S(`이동 중인 분들을 위한 짧은 방송, 커뮤트 클래식에 오신 걸 환영해요.
+오늘은 간단한 질문을 던져 볼게요. 왜 옛이야기는 지금도 새롭게 느껴질까요?
+많은 고전 소설은 처음에 주간 잡지에 한 장씩, 조금씩 나뉘어 실렸어요.
+독자들은 우리가 시리즈의 다음 회를 기다리듯 다음 연재분을 기다렸죠.
+그래서 작가들은 연재분마다 머릿속을 떠나지 않는 질문으로 끝내는 법을 익혔어요.
+다음 시간에는 『보물섬』이 그 약속을 어떻게 지키는지 들어 볼게요.`)}]},
 {id:'newsguide',tab:'news',lang:'ko',k:'news',title:'시안 안내 · 뉴스는 이렇게 들어요',by:'예시 에피소드',tags:['예시'],ch:[{t:'안내',s:S(`뉴스 기사는 대부분 저작권이 있어서, 기사를 가져와 음성으로 읽어 주려면 언론사와 계약이 필요해요.
 대신 방송사와 언론사가 직접 내는 뉴스 팟캐스트 피드를 연결하면, 원래 주소에서 그대로 재생할 수 있어요.
 정부 보도자료처럼 공공누리 1유형이 붙은 글은 출처를 밝히고 음성으로 읽어 줄 수 있어요.
@@ -268,10 +301,10 @@ const SHELF=[
 ['Romance of the Three Kingdoms','삼국지연의','Brewitt-Taylor 영역 · 1925','번역가 1938년 사망이라 영역본은 공유. LibriVox 녹음 진행 여부는 확인 필요'],
 ['宮本武蔵','미야모토 무사시','요시카와 에이지 · 1935~39','일본어 원문이 아오조라 문고에 있고 한국에서는 공유. 미국 등 해외 서비스는 따로 확인. 낭독 음원 없음']
 ];
-const TABS=[['book','오디오북'],['pod','팟캐스트'],['news','뉴스'],['music','음악']];
+const TABS=[['learn','학습'],['book','오디오북'],['pod','팟캐스트'],['news','뉴스'],['music','배경 소리']];
 const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const LW=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let st=Object.assign({tab:'book',id:null,c:0,i:0,rate:1,showKo:true,hearKo:false},LS('listen.st',{}));
+let st=Object.assign({tab:'learn',shadow:false,id:null,c:0,i:0,rate:0.9,showKo:true,hearKo:false},LS('listen.st',{}));
 let pos=LS('listen.pos',{}),feeds=LS('listen.feeds',[]),trc=LS('listen.tr',{});
 let ai=Object.assign({engine:'auto',prov:'gemini',model:'',key:''},LS('listen.ai',{}));
 const save=()=>{LW('listen.st',st);LW('listen.pos',pos);LW('listen.feeds',feeds)};
@@ -327,6 +360,38 @@ const EP={
 'qixia:1':{t:'2화 · 어전의 고양이',art:'qixia2',scene:'달밤의 궁궐 지붕',chars:['baiyutang'],hook:'시안은 여기까지예요. 다음 화에서 고양이와 쥐가 맞붙어요.',q:{type:'quiz',q:'전조의 별호를 듣고 언짢아한 이들은?',o:['황제의 신하들','포 판관','함공도의 다섯 쥐, 오서'],a:2}}
 };
 LIB.forEach(x=>x.ch?.forEach((c,j)=>{const e=EP[x.id+':'+j];if(e)c.t=e.t}));
+const LVL={poden:'쉬움 · A2~B1',alice:'보통 · B1',holmes:'어려움 · B2',pp:'어려움 · B2',treasure:'아주 어려움 · C1 (긴 문장)'};
+LIB.forEach(x=>{if(LVL[x.id])x.tags=['난이도 '+LVL[x.id],...x.tags.filter(t=>t!=='스테디셀러')]});
+/* ---------- word list + spaced review ---------- */
+let words=LS('listen.words',{});const INTV=[0,1,3,7,14,30];
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const saveWords=()=>LW('listen.words',words);
+function addSent(en,ko,why){if(!en||!ko)return;const k='S|'+en;if(!words[k])words[k]={m:ko,src:en,box:0,due:addDays(0),at:Date.now(),why};else{words[k].box=Math.min(words[k].box,1);words[k].due=addDays(0)}saveWords()}
+const stLabel=v=>v.box>=4?'외움':v.box>=1?'익히는 중':'새로 모음';
+function addWord(w,m,src){w=w.toLowerCase();if(!words[w])words[w]={m,src,box:0,due:addDays(0),at:Date.now()};else{words[w].m=m||words[w].m;words[w].box=0;words[w].due=addDays(0)}saveWords()}
+const dueList=()=>Object.entries(words).filter(([,v])=>v.due<=addDays(0)).sort((a,b)=>a[1].box-b[1].box);
+let rv={w:null,show:false};
+function reviewHTML(){const due=dueList(),all=Object.keys(words).length;if(!rv.w||!words[rv.w]||words[rv.w].due>addDays(0)){rv={w:due[0]?.[0]||null,show:false}}
+ const vs=Object.values(words);const head=`<div class="stats"><div><b>${vs.filter(v=>v.box===0).length}</b><span>새로 모음</span></div><div><b>${vs.filter(v=>v.box>=1&&v.box<4).length}</b><span>익히는 중</span></div><div><b>${vs.filter(v=>v.box>=4).length}</b><span>외움</span></div></div><p class="st" style="color:#c9bfc3">오늘 복습할 것 ${due.length}개</p>`;
+ if(!all)return `<div class="panel coll"><h3>내 약점 복습</h3>${head}<p>듣는 동안 모르는 걸 알아서 모아요. 단어를 눌러 단어장에 넣거나, 문장을 드래그해 번역하거나, ▶로 문장을 다시 듣거나, 화 끝 단어 확인을 틀리면 여기 쌓여요. 1일, 3일, 7일, 14일, 30일 간격으로 다시 훈련해요.</p></div>`;
+ if(!rv.w)return `<div class="panel coll"><h3>내 약점 복습</h3>${head}<p>오늘 복습할 단어를 다 끝냈어요. 다음 복습은 ${esc(Object.values(words).map(v=>v.due).sort()[0])}이에요.</p></div>`;
+ const v=words[rv.w];const isS=rv.w.startsWith('S|');const title=isS?'':esc(rv.w);const ex=isS?esc(v.src):v.src?esc(v.src).replace(new RegExp('\\b('+rv.w.replace(/[^a-z]/g,'')+'\\w*)','i'),'<mark>$1</mark>'):'';
+ return `<div class="panel coll"><h3>내 약점 복습</h3>${head}<div class="rcard">${isS?'<p class="st">문장</p>':`<b>${title}</b>`}${ex?`<p class="ex${isS?' big':''}">${ex}</p>`:''}${rv.show?`<p class="mean">${esc(v.m)}</p><div class="opts"><button class="btn" data-rv="ok">알았어요</button><button class="btn2" data-rv="again">다시 볼래요</button></div>`:`<div class="opts"><button class="btn" data-rv="show">뜻 보기</button><button class="btn2" data-rv="say">발음 듣기</button></div>`}<p class="st">${stLabel(v)}${v.box?` · ${INTV[v.box]}일 간격`:''} · 남은 복습 ${due.length}개</p></div><div class="opts" style="margin-top:10px"><button class="btn" data-hf="1">${hf.on?'듣기 복습 멈추기':'화면 안 보고 듣기 복습'}</button></div><p>${hf.on?esc(hf.msg):'걷거나 운전할 때는 듣기 복습을 켜 보세요. 영어를 들려주고, 잠깐 쉬고, 뜻을 들려주고, 한 번 더 들려줘요.'}</p></div>`}
+function wordListHTML(){const e=Object.entries(words).sort((a,b)=>b[1].at-a[1].at);if(!e.length)return '';
+ return `<div class="panel"><h3>내가 모은 약점</h3><div class="wl">${e.map(([w,v])=>`<div class="wi"><b>${w.startsWith('S|')?'문장':esc(w)}</b><span>${w.startsWith('S|')?esc(v.src)+' · ':''}${esc(v.m)}</span><small>${stLabel(v)}${v.box>=4?'':' · 다음 복습 '+esc(v.due)}${v.why?' · '+esc(v.why):''}</small><button class="btn2" data-wdel="${esc(w)}" aria-label="${esc(w)} 지우기">지우기</button></div>`).join('')}</div></div>`}
+let hf={on:false,msg:''};
+async function handsFree(){if(hf.on){hf.on=false;gen++;hush();drawView();return}
+ if(!useClaude()&&!(eng==='device'&&synth)&&!synth){$('tmsg').textContent='이 화면에는 음성 엔진이 없어서 듣기 복습을 할 수 없어요. 탭 복습을 써 주세요.';return}
+ stop();hf.on=true;const g=++gen;const q=dueList().map(x=>x[0]);const W=ms=>new Promise(r=>setTimeout(r,ms));
+ try{for(const k of q){if(!hf.on||g!==gen)break;const v=words[k];const en=k.startsWith('S|')?v.src:k;hf.msg=`${k.startsWith('S|')?'문장':en} 듣는 중 · ${q.indexOf(k)+1}/${q.length}`;drawView();
+  await say(en,'en',g);await W(1800);if(!hf.on||g!==gen)break;await say(v.m,'ko',g);await W(1200);if(!hf.on||g!==gen)break;await say(en,'en',g);await W(1500);
+  if(v.box<3){v.box++;v.due=addDays(INTV[v.box])}else v.due=addDays(1);saveWords()}}catch(e){}
+ if(g===gen){hf.on=false;hf.msg='';drawView();$('tmsg').textContent='듣기 복습을 마쳤어요. 외웠는지는 탭 복습에서 확인해요.'}}
+function rvAct(a){const v=words[rv.w];if(!v)return;if(a==='show'){rv.show=true}else if(a==='say'){say(rv.w,'en',gen).catch(()=>{});return}else if(a==='ok'){v.box=Math.min(5,v.box+1);v.due=addDays(INTV[v.box]);rv={w:null,show:false}}else if(a==='again'){v.box=0;v.due=addDays(0);const d=dueList().map(x=>x[0]).filter(x=>x!==rv.w);rv={w:d[0]||rv.w,show:false}}saveWords();drawView()}
+/* vocab check per episode */
+function vocabQ(k,x,c){if(!x||x.lang!=='en')return null;const ws=[...new Set((x.ch[c].s.join(' ').match(/[A-Za-z]+/g)||[]).map(w=>w.toLowerCase()))].filter(w=>w.length>4&&gloss(w));if(!ws.length)return null;
+ let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;const w=ws[h%ws.length],right=gloss(w).t;
+ const pool=Object.values(GL).filter(m=>m!==right);const a1=(h>>>3)%pool.length;let a2=(h>>>7)%pool.length;if(a2===a1)a2=(a1+1)%pool.length;const o=[right,pool[a1],pool[a2]];const r=h%3;[o[0],o[r]]=[o[r],o[0]];return {w,o,a:r}}
 const EPKEYS=Object.keys(EP);
 let prog=Object.assign({done:{},gold:{},ans:{},rev:{},quest:null,streak:0,last:'',best:0},LS('listen.prog',{}));
 const saveProg=()=>LW('listen.prog',prog);
@@ -334,7 +399,8 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const charOwned=()=>{const s=new Set();EPKEYS.forEach(k=>{if(prog.done[k])EP[k].chars.forEach(c=>s.add(c))});return s};
 function badges(){const done=Object.keys(prog.done).length,qok=EPKEYS.filter(k=>EP[k].q.type==='quiz'&&prog.ans[k]===EP[k].q.a).length,pok=EPKEYS.some(k=>EP[k].q.type==='predict'&&prog.rev[k]&&prog.ans[k]===EP[k].q.a),cards=done+charOwned().size;
- return [['첫 화 완주',done>=1],['퀴즈 3개 정답',qok>=3],['예측 적중',pok],['3일 연속 듣기',prog.best>=3],['카드 10장',cards>=10],['황금 카드',Object.keys(prog.gold).length>0]]}
+ const vok=EPKEYS.filter(k=>{const x=LIB.find(z=>z.id===k.split(':')[0]);const q=vocabQ(k,x,+k.split(':')[1]);return q&&prog.va?.[k]===q.a}).length;
+ return [['단어 3개 맞힘',vok>=3],['약점 10개 모음',Object.keys(words).length>=10],['첫 화 완주',done>=1],['퀴즈 3개 정답',qok>=3],['예측 적중',pok],['3일 연속 듣기',prog.best>=3],['카드 10장',cards>=10],['황금 카드',Object.keys(prog.gold).length>0]]}
 function finishEp(x,c){const k=x.id+':'+c,e=EP[k];if(!e)return;const fresh=!prog.done[k];prog.done[k]=today();
  const t=today();if(prog.last!==t){prog.streak=prog.last===yest()?prog.streak+1:1;prog.last=t;prog.best=Math.max(prog.best,prog.streak)}
  const prev=x.id+':'+(c-1);if(EP[prev]?.q.type==='predict'&&prog.ans[prev]!=null&&!prog.rev[prev]){prog.rev[prev]=1;if(prog.ans[prev]===EP[prev].q.a)prog.gold[prev]=1}
@@ -345,7 +411,10 @@ function questHTML(){const qs=prog.quest;if(!qs||!EP[qs.k])return '';const e=EP[
  let body;if(ans==null)body=`<p class="qq">${q.type==='predict'?'다음 화 예측':'퀴즈'} · ${esc(q.q)}</p><div class="opts">${q.o.map((o,i)=>`<button class="chip" data-qa="${i}">${esc(o)}</button>`).join('')}</div><p class="qn">안 풀어도 다음 화는 그대로 이어져요.</p>`;
  else if(q.type==='predict')body=`<p class="qr">"${esc(q.o[ans])}"를 골랐어요. 다음 화를 들으면 맞았는지 알려 드려요.</p>`;
  else body=`<p class="qr">${ans===q.a?'정답이에요. 이 화의 장면 카드가 황금 카드가 됐어요.':`아쉬워요. 정답은 "${esc(q.o[q.a])}"였어요.`}</p>`;
- return `<div class="quest"><p class="qh">${esc(e.t)} 완료${qs.fresh?' · 새 카드를 모았어요':''}</p><div>${cards}</div>${pv}${body}</div>`}
+ const x=LIB.find(z=>z.id===qs.k.split(':')[0]);const vq=vocabQ(qs.k,x,+qs.k.split(':')[1]);let vb='';
+ if(vq){const va=prog.va?.[qs.k];vb=va==null?`<p class="qq">단어 확인 · "${esc(vq.w)}"의 뜻은?</p><div class="opts">${vq.o.map((o,i)=>`<button class="chip" data-va="${i}">${esc(o)}</button>`).join('')}</div>`:`<p class="qr">${va===vq.a?`정답이에요. "${esc(vq.w)}"는 ${esc(vq.o[vq.a])}.`:`"${esc(vq.w)}"는 ${esc(vq.o[vq.a])}예요. 내 약점에 넣어 뒀어요.`}</p>`}
+ return `<div class="quest"><p class="qh">${esc(e.t)} 완료${qs.fresh?' · 새 카드를 모았어요':''}</p><div>${cards}</div>${pv}<p class="qq" style="color:#a99ea3;font-size:13px">내용 확인</p>${body}${vb}</div>`}
+function vAnswer(i){const qs=prog.quest;if(!qs)return;prog.va=prog.va||{};if(prog.va[qs.k]!=null)return;const x=LIB.find(z=>z.id===qs.k.split(':')[0]);const vq=vocabQ(qs.k,x,+qs.k.split(':')[1]);prog.va[qs.k]=i;if(i!==vq.a)addWord(vq.w,vq.o[vq.a],x.ch[+qs.k.split(':')[1]].s.find(t=>t.toLowerCase().includes(vq.w))||'');saveProg();$('quest').innerHTML=questHTML()}
 function answer(i){const qs=prog.quest;if(!qs)return;const q=EP[qs.k].q;if(prog.ans[qs.k]!=null)return;prog.ans[qs.k]=i;if(q.type==='quiz'&&i===q.a)prog.gold[qs.k]=1;saveProg();$('quest').innerHTML=questHTML();if(st.tab==='book')drawView()}
 function collHTML(){const owned=charOwned(),b=badges();const sc=EPKEYS.length,cc=Object.keys(CHARS).length,have=Object.keys(prog.done).length+owned.size;
  const book=k=>LIB.find(x=>x.id===k.split(':')[0]);
@@ -358,43 +427,49 @@ function collHTML(){const owned=charOwned(),b=badges();const sc=EPKEYS.length,cc
 const pngCache={};
 function artPng(k){if(pngCache[k])return Promise.resolve(pngCache[k]);return new Promise(res=>{try{const svg=art(k,'cover').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" ');const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.drawImage(img,-144,0,800,512);pngCache[k]=c.toDataURL('image/png');res(pngCache[k])}catch(e){res(null)}};img.onerror=()=>res(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){res(null)}})}
 
-let playing=false,gen=0,actx=null,mus=null,sleepT=null,sleepEnd=0,sleepMode=null,tick=null;
+let bg=null,playing=false,gen=0,actx=null,mus=null,sleepT=null,sleepEnd=0,sleepMode=null,tick=null;
 const cur=()=>LIB.find(x=>x.id===st.id);
 const synth=window.speechSynthesis;
 let ctts=null,csample=null;
-window.claude?.use?.('tts').then(t=>{ctts=t;try{diag()}catch(e){}}).catch(()=>{});
+window.claude?.use?.('tts').then(t=>{ctts=t;try{drawCtl()}catch(e){}}).catch(()=>{});
 window.claude?.use?.('sample').then(s=>{csample=s;drawView()}).catch(()=>{});
 const vfor=l=>{const v=synth?.getVoices()||[];return v.find(x=>x.lang.toLowerCase().startsWith(l))||null};
 function say(text,lang,g){return new Promise((res,rej)=>{
- if(eng==='claude'&&ctts){ctts.speak(text,{language:lang,rate:Math.min(1.5,Math.max(.7,st.rate))}).then(res,rej);return}
+ if(useClaude()){ctts.speak(text,{language:lang,voice:cv,rate:Math.min(1.5,Math.max(.7,st.rate*.92))}).then(res,rej);return}
  if(!synth){rej({code:'none'});return}
- const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'ko-KR';const v=vfor(lang);if(v)u.voice=v;u.rate=st.rate;
+ const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'ko-KR';const v=vfor(lang);if(v)u.voice=v;u.rate=st.rate*.9;
  u.onend=()=>res();u.onerror=e=>(e.error==='interrupted'||e.error==='canceled')?rej({code:'stopped'}):rej({code:e.error});synth.speak(u)})}
 function hush(){try{ctts?.stop()}catch(e){}try{synth?.cancel()}catch(e){}}
 
 /* ---------- bundled audio files ---------- */
-const AUD={"pp-0-o.mp3":{"d":34.2,"m":[[0,"s",0.0],[1,"s",7.08],[2,"s",21.42],[-1,"h",28.92]]},"pp-0-ok.mp3":{"d":71.14,"m":[[0,"s",0.0],[0,"k",7.29],[1,"s",14.98],[1,"k",29.62],[2,"s",47.66],[2,"k",55.33],[-1,"h",65.86]]},"pp-1-o.mp3":{"d":29.85,"m":[[0,"s",0.0],[1,"s",2.66],[2,"s",10.14],[3,"s",12.25],[4,"s",17.76],[5,"s",22.31],[-1,"h",24.25]]},"pp-1-ok.mp3":{"d":58.99,"m":[[0,"s",0.0],[0,"k",2.66],[1,"s",5.79],[1,"k",13.27],[2,"s",21.76],[2,"k",23.88],[3,"s",26.95],[3,"k",32.45],[4,"s",38.74],[4,"k",43.29],[5,"s",48.17],[5,"k",50.11],[-1,"h",53.39]]},"alice-0-o.mp3":{"d":41.2,"m":[[0,"s",0.0],[1,"s",19.3],[-1,"h",36.35]]},"alice-0-ok.mp3":{"d":80.91,"m":[[0,"s",0.0],[0,"k",19.3],[1,"s",38.44],[1,"k",55.49],[-1,"h",76.06]]},"alice-1-o.mp3":{"d":17.5,"m":[[0,"s",0.0],[-1,"h",11.86]]},"alice-1-ok.mp3":{"d":30.06,"m":[[0,"s",0.0],[0,"k",11.87],[-1,"h",24.43]]},"holmes-0-o.mp3":{"d":16.23,"m":[[0,"s",0.0],[1,"s",2.95],[2,"s",6.65],[-1,"h",10.96]]},"holmes-0-ok.mp3":{"d":29.88,"m":[[0,"s",0.0],[0,"k",2.95],[1,"s",6.65],[1,"k",10.34],[2,"s",16.17],[2,"k",20.48],[-1,"h",24.62]]},"holmes-1-o.mp3":{"d":27.09,"m":[[0,"s",0.0],[1,"s",4.18],[2,"s",11.66],[-1,"h",21.92]]},"holmes-1-ok.mp3":{"d":54.9,"m":[[0,"s",0.0],[0,"k",4.18],[1,"s",10.25],[1,"k",17.74],[2,"s",28.08],[2,"k",38.35],[-1,"h",49.73]]},"treasure-0-o.mp3":{"d":34.59,"m":[[0,"s",0.0],[-1,"h",29.15]]},"treasure-0-ok.mp3":{"d":63.88,"m":[[0,"s",0.0],[0,"k",29.14],[-1,"h",58.44]]},"treasure-1-o.mp3":{"d":30.27,"m":[[0,"s",0.0],[-1,"h",23.58]]},"treasure-1-ok.mp3":{"d":59.79,"m":[[0,"s",0.0],[0,"k",23.58],[-1,"h",53.1]]},"hong-0-o.mp3":{"d":48.44,"m":[[0,"s",0.0],[1,"s",5.02],[2,"s",13.48],[3,"s",15.76],[4,"s",22.98],[5,"s",31.22],[6,"s",37.17],[-1,"h",44.28]]},"hong-1-o.mp3":{"d":45.95,"m":[[0,"s",0.0],[1,"s",4.09],[2,"s",9.69],[3,"s",15.51],[4,"s",22.59],[5,"s",28.42],[6,"s",33.88],[-1,"h",40.62]]},"qixia-0-o.mp3":{"d":39.57,"m":[[0,"s",0.0],[1,"s",6.65],[2,"s",12.78],[3,"s",18.45],[4,"s",23.58],[5,"s",30.19],[-1,"h",34.81]]},"qixia-1-o.mp3":{"d":37.43,"m":[[0,"s",0.0],[1,"s",5.85],[2,"s",12.57],[3,"s",16.39],[4,"s",22.65],[5,"s",26.74],[-1,"h",32.14]]},"podguide-0-o.mp3":{"d":36.87,"m":[[0,"s",0.0],[1,"s",4.09],[2,"s",13.69],[3,"s",21.48],[4,"s",28.43]]},"newsguide-0-o.mp3":{"d":31.37,"m":[[0,"s",0.0],[1,"s",8.69],[2,"s",18.6],[3,"s",27.15]]}};
+const AUD={"pp-0-o.mp3":{"d":43.4,"m":[[0,"s",0.0],[1,"s",8.99],[2,"s",26.76],[-1,"h",36.36]]},"pp-0-ok.mp3":{"d":90.36,"m":[[0,"s",0.0],[0,"k",9.47],[1,"s",19.08],[1,"k",37.18],[2,"s",59.6],[2,"k",69.68],[-1,"h",83.31]]},"pp-1-o.mp3":{"d":40.49,"m":[[0,"s",0.0],[1,"s",3.72],[2,"s",13.77],[3,"s",16.89],[4,"s",24.21],[5,"s",30.24],[-1,"h",33.07]]},"pp-1-ok.mp3":{"d":79.27,"m":[[0,"s",0.0],[0,"k",3.72],[1,"s",7.98],[1,"k",18.03],[2,"s",29.2],[2,"k",32.32],[3,"s",36.58],[3,"k",43.9],[4,"s",52.06],[4,"k",58.09],[5,"s",64.65],[5,"k",67.47],[-1,"h",71.85]]},"alice-0-o.mp3":{"d":51.56,"m":[[0,"s",0.0],[1,"s",23.96],[-1,"h",45.05]]},"alice-0-ok.mp3":{"d":100.61,"m":[[0,"s",0.0],[0,"k",23.97],[1,"s",47.76],[1,"k",68.86],[-1,"h",94.11]]},"alice-1-o.mp3":{"d":22.89,"m":[[0,"s",0.0],[-1,"h",15.46]]},"alice-1-ok.mp3":{"d":39.02,"m":[[0,"s",0.0],[0,"k",15.46],[-1,"h",31.6]]},"holmes-0-o.mp3":{"d":21.63,"m":[[0,"s",0.0],[1,"s",4.02],[2,"s",9.01],[-1,"h",14.65]]},"holmes-0-ok.mp3":{"d":39.82,"m":[[0,"s",0.0],[0,"k",4.02],[1,"s",9.07],[1,"k",14.05],[2,"s",21.61],[2,"k",27.26],[-1,"h",32.84]]},"holmes-1-o.mp3":{"d":35.01,"m":[[0,"s",0.0],[1,"s",5.46],[2,"s",15.26],[-1,"h",28.19]]},"holmes-1-ok.mp3":{"d":69.92,"m":[[0,"s",0.0],[0,"k",5.46],[1,"s",13.27],[1,"k",23.06],[2,"s",35.99],[2,"k",48.92],[-1,"h",63.09]]},"treasure-0-o.mp3":{"d":43.19,"m":[[0,"s",0.0],[-1,"h",35.97]]},"treasure-0-ok.mp3":{"d":79.56,"m":[[0,"s",0.0],[0,"k",35.98],[-1,"h",72.34]]},"treasure-1-o.mp3":{"d":39.1,"m":[[0,"s",0.0],[-1,"h",30.42]]},"treasure-1-ok.mp3":{"d":75.32,"m":[[0,"s",0.0],[0,"k",30.43],[-1,"h",66.63]]},"hong-0-o.mp3":{"d":63.58,"m":[[0,"s",0.0],[1,"s",6.68],[2,"s",17.47],[3,"s",20.71],[4,"s",30.12],[5,"s",40.62],[6,"s",48.5],[-1,"h",57.71]]},"hong-1-o.mp3":{"d":59.87,"m":[[0,"s",0.0],[1,"s",5.4],[2,"s",12.61],[3,"s",20.19],[4,"s",29.34],[5,"s",37.02],[6,"s",44.12],[-1,"h",52.81]]},"qixia-0-o.mp3":{"d":51.22,"m":[[0,"s",0.0],[1,"s",8.49],[2,"s",16.4],[3,"s",23.66],[4,"s",30.33],[5,"s",38.83],[-1,"h",44.84]]},"qixia-1-o.mp3":{"d":48.94,"m":[[0,"s",0.0],[1,"s",7.57],[2,"s",16.32],[3,"s",21.42],[4,"s",29.49],[5,"s",34.97],[-1,"h",42.0]]},"podguide-0-o.mp3":{"d":46.98,"m":[[0,"s",0.0],[1,"s",5.4],[2,"s",17.64],[3,"s",27.37],[4,"s",36.28]]},"poden-0-o.mp3":{"d":42.02,"m":[[0,"s",0.0],[1,"s",6.13],[2,"s",12.85],[3,"s",22.07],[4,"s",28.79],[5,"s",35.82]]},"poden-0-ok.mp3":{"d":93.39,"m":[[0,"s",0.0],[0,"k",6.13],[1,"s",15.26],[1,"k",21.98],[2,"s",31.28],[2,"k",40.49],[3,"s",49.61],[3,"k",56.33],[4,"s",64.02],[4,"k",71.04],[5,"s",79.99],[5,"k",86.19]]},"newsguide-0-o.mp3":{"d":39.58,"m":[[0,"s",0.0],[1,"s",10.9],[2,"s",23.3],[3,"s",33.99]]}};
 const au=$('au');
-let eng=LS('listen.eng','file');if(!['file','claude','device'].includes(eng))eng='file';
+let eng=LS('listen.eng2','auto');if(!['auto','file','claude','device'].includes(eng))eng='auto';
+let cv=LS('listen.cv','buttery');
+const useClaude=()=>!!ctts&&(eng==='claude'||eng==='auto');
+const useFile=x=>(eng==='file'||(eng==='auto'&&!ctts))&&hasFile(x);
+if(!LS('listen.v5',0)){if(st.rate===1)st.rate=0.9;LW('listen.v5',1)}
 const trackName=x=>{const ok=x.lang==='en'&&st.hearKo&&AUD[`${x.id}-${st.c}-ok.mp3`];return `${x.id}-${st.c}-${ok?'ok':'o'}.mp3`};
 const markT=(n,i)=>{const m=AUD[n]?.m.find(m=>m[0]===i&&m[1]==='s');return m?m[2]:0};
 const hasFile=x=>!!(x&&!x.music&&AUD[trackName(x)]);
-let quiet=0;
-function filePlay(){quiet=Date.now();const x=cur();const n=trackName(x);if(!AUD[n])return false;
+let quiet=0,lastM=null;
+function filePlay(){quiet=Date.now();lastM=null;const x=cur();const n=trackName(x);if(!AUD[n])return false;
  if(au.dataset.n!==n){au.src='audio/'+n;au.dataset.n=n}
  const t=markT(n,st.i);const go=()=>{try{au.currentTime=t}catch(e){}};
  if(au.readyState>=1)go();else au.addEventListener('loadedmetadata',go,{once:true});
  au.playbackRate=st.rate;const pr=au.play();
  if(pr)pr.catch(e=>{if(e.name==='AbortError')return;playing=false;drawPlayer();$('tmsg').textContent=`음성 파일을 재생하지 못했어요 (${e.name}). 소리 테스트를 눌러 보세요.`});return true}
-au.addEventListener('timeupdate',()=>{if(!playing||eng!=='file')return;const ms_=AUD[au.dataset.n]?.m;if(!ms_)return;const t=au.currentTime+.05;let m=null;for(const x of ms_)if(x[2]<=t)m=x;
- if(!m)return;if(m[1]==='h'){$('tmsg').textContent='다음 화 예고';return}if(m[0]!==st.i){st.i=m[0];pos[st.id+':'+st.c]=st.i;save();drawPlayer()}});
-au.addEventListener('ended',()=>{if(!playing||eng!=='file')return;const x=cur();if(!x)return;st.i=x.ch[st.c].s.length;finishEp(x,st.c);drawPlayer();
+au.addEventListener('timeupdate',()=>{if(!playing||!useFile(cur()))return;const ms_=AUD[au.dataset.n]?.m;if(!ms_)return;const t=au.currentTime+.05;let m=null;for(const x of ms_)if(x[2]<=t)m=x;
+ if(!m)return;
+ if(st.shadow&&lastM&&lastM[1]==='s'&&m!==lastM){const prev=lastM;lastM=m;const d=Math.max(1.2,m[2]-prev[2]);quiet=Date.now()+d*1000/st.rate+800;au.pause();$('tmsg').textContent='따라 말해 보세요';setTimeout(()=>{if(playing&&useFile(cur())){$('tmsg').textContent='';au.play().catch(()=>{})}},d*1000/st.rate);}
+ lastM=m;if(m[1]==='h'){$('tmsg').textContent='다음 화 예고';return}if(m[0]!==st.i){st.i=m[0];pos[st.id+':'+st.c]=st.i;save();drawPlayer()}});
+au.addEventListener('ended',()=>{if(!playing||!useFile(cur()))return;const x=cur();if(!x)return;st.i=x.ch[st.c].s.length;finishEp(x,st.c);drawPlayer();
  if(sleepMode==='ch'){stop();setSleep('off');$('tmsg').textContent='이 화가 끝나 멈췄어요';return}
  if(st.c+1<x.ch.length){const g=gen;setTimeout(()=>{if(!playing||g!==gen)return;st.c++;st.i=0;save();drawView();ms();filePlay()},1000)}else{stop();st.i=0;pos[x.id+':'+st.c]=0;save();drawView();drawPlayer()}});
-au.addEventListener('pause',()=>{if(playing&&eng==='file'&&!au.ended&&!au.seeking&&Date.now()-quiet>1500){playing=false;drawPlayer()}});
-au.addEventListener('play',()=>{if(!playing&&eng==='file'){playing=true;drawPlayer()}});
-au.addEventListener('error',()=>{if(eng==='file'&&au.dataset.n){playing=false;drawPlayer();$('tmsg').textContent='음성 파일을 불러오지 못했어요. 소리 테스트를 눌러 보세요.'}});
-function diag(){const v=synth?.getVoices?.().length||0;$('diag').textContent=`음성 엔진 · 파일: 있음 · Claude 음성: ${ctts?'있음':'없음'} · 기기 음성: ${synth?(v?v+'개':'목소리 없음'):'없음'}`}
+au.addEventListener('pause',()=>{if(playing&&useFile(cur())&&!au.ended&&!au.seeking&&Date.now()-quiet>1500){playing=false;drawPlayer()}});
+au.addEventListener('play',()=>{if(!playing&&useFile(cur())){playing=true;drawPlayer()}});
+au.addEventListener('error',()=>{if(useFile(cur())&&au.dataset.n){playing=false;drawPlayer();$('tmsg').textContent='음성 파일을 불러오지 못했어요. 소리 테스트를 눌러 보세요.'}});
+function diag(){const v=synth?.getVoices?.().length||0;$('diag').textContent=`지금 쓰는 음성: ${cur()?.music?'음악':useClaude()?'Claude 음성':useFile(cur())?'합성 파일':'기기 음성'} · 파일: 있음 · Claude 음성: ${ctts?'있음':'없음'} · 기기 음성: ${synth?(v?v+'개':'목소리 없음'):'없음'}`}
 async function soundTest(){const out=[];
  try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.25);out.push('삐 소리: 보냄')}catch(e){out.push('삐 소리: 실패')}
  try{const t=new Audio('audio/pp-0-o.mp3');t.volume=.9;await t.play();setTimeout(()=>t.pause(),1800);out.push('음성 파일: 재생됨')}catch(e){out.push(`음성 파일: 실패 (${e.name})`)}
@@ -414,6 +489,29 @@ async function viaKey(text){const k=ai.key;if(!k)throw new Error('저장한 키�
  r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body:JSON.stringify({model:ai.model||'gpt-4o-mini',messages:[{role:'user',content:PROMPT(text)}]})});j=await r.json();if(!r.ok)throw new Error(j?.error?.message||'번역 요청 실패');return j.choices?.[0]?.message?.content||''}
 async function viaClaudePreview(text){if(!csample)throw new Error('미리보기 번역을 쓸 수 없어요');const r=await csample(PROMPT(text),{modelTier:'default'});return r.text}
 const ENG={device:['기기 번역',viaDevice],key:['내 AI 키',viaKey],preview:['Claude 미리보기',viaClaudePreview]};
+const GL={"abhorrent":"몹시 싫은, 혐오스러운","acknowledged":"인정된 (acknowledge: 인정하다)","admirably":"훌륭하게, 감탄할 만큼","admiral":"해군 제독 (여관 이름 '애드미럴 벤보')","akin":"~와 비슷한, 닮은","balanced":"균형 잡힌","bank":"둑, 강기슭","barrow":"손수레 (hand-barrow)","bearings":"위치, 방위 (섬의 정확한 위치)","beginning":"시작하는 (begin to: ~하기 시작하다)","broken":"부러진, 깨진","chain":"사슬, 줄 (daisy-chain: 데이지 화환)","cheek":"뺨","chest":"상자, 궤 (sea-chest: 선원 짐 상자)","coat":"외투","considered":"여겨지는 (consider: ~로 여기다)","considering":"곰곰이 생각하는","conversations":"대화","cried":"외쳤다 (cry: 외치다)","daisies":"데이지 꽃들","daisy":"데이지 꽃","daughters":"딸들","dirty":"더러운","eclipses":"가리다, 압도하다","emotion":"감정","emotions":"감정들","entering":"들어서는","false":"잘못된, 어긋난 (a false position: 어색한 처지)","families":"가정들, 집안들","feelings":"감정, 기분","fixed":"고정된, 확고한","fortune":"재산, 부","gentlemen":"신사들","grace":"은총 (the year of grace: 서기 ~년)","heavy":"묵직한, 무거운","impatiently":"참지 못하고, 조급하게","inn":"여관","invitation":"초대, (말을 계속하라는) 신호","island":"섬","keeping":"지키는, 남기는 (keep back: 숨기다, 빼놓다)","kept":"운영했다 (keep an inn: 여관을 하다)","lady":"부인, 숙녀 (his lady: 그의 아내)","let":"세놓은, 임대된 (is let: 세입자가 들다)","lifted":"파낸, 들어 올린","livid":"납빛의, 창백한","lodging":"숙소 (take up lodging: 묵기 시작하다)","lover":"연인","machine":"기계","mention":"언급하다","minds":"마음들, 생각","nails":"손톱","neighbourhood":"동네, 이웃 (영국식 철자)","nut":"견과 (nut-brown: 밤색)","objection":"반대, 이의","observing":"관찰하는","particularly":"특히","particulars":"자세한 내용","peeped":"슬쩍 들여다보았다","pen":"펜 (take up my pen: 글을 쓰기 시작하다)","perfect":"완벽한","picking":"따는, 줍는","pictures":"그림","pigtail":"땋은 머리","pink":"분홍색","placed":"두었을 (place: 두다)","pleasure":"즐거움","plodding":"터벅터벅 걷는","position":"처지, 위치","possession":"소유 (in possession of: ~을 가진)","precise":"정확한, 꼼꼼한","predominates":"압도하다, 우세하다","property":"재산, 소유물 (rightful property: 정당한 몫)","rabbit":"토끼","ragged":"거친, 너덜너덜한","reasoning":"추리, 추론","remarkable":"놀라운, 주목할 만한","replied":"대답했다","returned":"되받아 말했다 (대화에서)","rightful":"정당한, 마땅한","roof":"지붕 (under our roof: 우리 집에)","sabre":"군도, 칼 (sabre cut: 칼자국)","scarred":"흉터투성이의","seaman":"선원, 뱃사람","seldom":"좀처럼 ~않는","sex":"성별 (the whole of her sex: 모든 여성)","shall":"~할 것이다 (I shall be late: 늦겠어)","shoulder":"어깨","single":"독신의, 미혼의","sister":"언니, 누나, 여동생","sleepy":"졸린","soiled":"더러워진, 때 묻은","squire":"지주, 시골 신사","strong":"튼튼한, 강한","stupid":"멍한, 둔한","suddenly":"갑자기","surrounding":"주변의, 이웃의","tall":"키가 큰","tarry":"타르가 묻은","tired":"지친, 싫증 난 (tired of: ~에 질린)","treasure":"보물","trouble":"수고, 귀찮음","truth":"진리, 사실","twice":"두 번","universally":"보편적으로, 누구나","views":"생각, 견해","whether":"~인지 아닌지","wife":"아내","woman":"여자 (the woman: '그 여자')","worth":"~할 가치가 있는","yesterday":"어제 (as if it were yesterday: 어제 일처럼)","impatient":"참을성 없는","answer":"대답","heard":"들었다 (hear의 과거)","hearing":"듣는 것","known":"알려진","particular":"특정한","remember":"기억하다","replied ":"대답했다","seen":"본 (see의 과거분사)","told":"말했다 (tell의 과거)","took":"잡았다, 시작했다 (take의 과거)","taken":"차지한, 얻은 (take의 과거분사)","write":"쓰다, 적다","black":"검은","brown":"갈색의","white":"흰","blue":"파란","cold":"차가운","hot":"더운","late":"늦은","dear":"여보, 사랑하는 (My dear: 호칭)","love":"사랑","mind":"정신, 마음","world":"세상","want":"원하다; 필요 (in want of: ~이 필요한)","cut":"베인 자국","hands":"손","eyes":"눈","conversation":"대화","nothing":"아무것도 ~않다","however":"아무리 ~해도, 그러나","enough":"충분한","still":"아직, 여전히","yet":"아직","close":"가까이 (close by: 바로 옆을)","falling":"늘어진, 떨어지는","following":"따라오는","getting":"~하는 것 (getting up: 일어나기)","making":"만드는 것","sitting":"앉아 있는 것","reading":"읽고 있던","whole":"전부의, 전체","once":"한 번","under":"~아래","across":"가로질러","behind":"뒤에","over":"~위로","without":"~없이","because":"~때문에","only":"오직, 다만","rest":"나머지","end":"끝","year":"해, 년","time":"때, 시절","father":"아버지","old":"늙은, 오래된","brown old seaman":"갈색 피부의 늙은 뱃사람","dr":"박사, 의사 (Doctor)","mr":"~씨 (Mister)","mrs":"~부인 (Missis)","oh":"아, 오","nor":"~도 아니다","thought":"생각했다 (think의 과거)","itself":"그 자신 (say to itself: 혼잣말하다)","himself":"그 자신","say":"말하다","feel":"느껴지다","felt":"느꼈다","made":"만들었다","asked":"부탁했다, 물었다","came":"왔다","ran":"달렸다","good":"좋은, 넉넉한","little":"거의 ~않는, 작은","last":"마침내 (at last), 마지막","day":"날","way":"방식 (out of the way: 이상한)","book":"책","park":"저택 정원, 대저택 (Netherfield Park)","name":"이름","door":"문","sea":"바다","welcome":"환영합니다","commute":"출퇴근, 통근","classics":"고전 작품들","show":"프로그램, 방송","listeners":"청취자들","move":"이동 (on the move: 이동 중인)","simple":"간단한","question":"질문","stories":"이야기들","classic":"고전의","novels":"장편소설들","printed":"인쇄된, 실린","parts":"부분, 연재분","chapter":"장(章)","weekly":"매주 나오는, 주간","magazines":"잡지들","readers":"독자들","waited":"기다렸다","episode":"(연속물의) 한 회","series":"시리즈, 연속물","writers":"작가들","learned":"배웠다, 익혔다","stop":"멈추다","thinking":"생각하는 것","listen":"듣다","keeps":"지키다 (keep a promise: 약속을 지키다)","promise":"약속","next":"다음의","many":"많은","new":"새로운","why":"왜","today":"오늘","short":"짧은","each":"각각의","ask":"묻다","old ":"오래된"};
+async function tryEngines(text,onp){const order=ai.engine==='auto'?['device',...(ai.key?['key']:[]),...(csample?['preview']:[])]:[ai.engine];let last='';
+ for(const e of order){if(!ENG[e])continue;try{const out=(await ENG[e][1](text,onp)).trim();if(out)return {t:out,by:ENG[e][0]}}catch(err){last=err?.message||String(err)}}
+ throw new Error(last||'번역 엔진을 쓸 수 없어요')}
+function gloss(w){w=w.toLowerCase().replace(/'s$/,'');if(GL[w])return {t:GL[w],by:'시안 단어장',w};
+ for(const [suf,add] of [['ies','y'],['es',''],['s',''],['ed',''],['ed','e'],['ing',''],['ing','e'],['ly','']])if(w.endsWith(suf)){const b=w.slice(0,-suf.length)+add;if(GL[b])return {t:GL[b],by:'시안 단어장 · 기본형 '+b,w}}
+ return null}
+const wcache={};
+let curW=null;
+async function showWord(w,src){curW={w,src:src||''};const sh=$('sheet');$('shadd').textContent=words[w.toLowerCase()]?'내 약점에 있어요':'내 약점에 넣기';$('shw').textContent=w;$('shs').textContent='';sh.hidden=false;
+ const g=gloss(w);if(g){$('shm').textContent=g.t;$('shs').textContent=g.by;return}
+ if(wcache[w]){$('shm').textContent=wcache[w].t;$('shs').textContent=wcache[w].by;return}
+ $('shm').textContent='찾는 중';try{const r=await tryEngines(w);wcache[w]=r;$('shm').textContent=r.t;$('shs').textContent=r.by}catch(e){$('shm').textContent='이 시안 단어장에 없는 단어예요.';$('shs').textContent='기기 번역이나 내 AI 키를 쓸 수 있는 곳에서는 바로 뜻이 나와요.'}}
+const selTr={};let selT=null;
+document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(onSel,550)});
+async function onSel(){const sel=getSelection();if(!sel||sel.isCollapsed)return;const txt=sel.toString().replace(/\s+/g,' ').replace(/[▶]/g,'').trim();if(txt.length<3||!/\s/.test(txt))return;
+ const n=sel.anchorNode;const pEl=(n?.nodeType===1?n:n?.parentElement)?.closest?.('#txt p[data-i]');if(!pEl)return;const x=cur();if(!x||x.lang!=='en')return;const i=+pEl.dataset.i;
+ const key=x.id+':'+st.c+':'+i;selTr[key]={src:txt,t:'번역하는 중',by:''};paintSel(pEl,key);
+ try{const r=await tryEngines(txt);selTr[key]={src:txt,...r};addSent(txt,r.t,'번역해 본 부분')}catch(e){const c=x.ch[st.c];const whole=c.s[i].replace(/\s+/g,' ').trim();const pre=c.ko?.[i];
+  if(pre)addSent(x.ch[st.c].s[i],pre,'번역해 본 문장');selTr[key]=pre?{src:txt,t:pre,by:whole===txt?'예시 번역':'고른 부분이 든 문장 전체의 예시 번역 · 기기 번역이나 키가 있으면 고른 부분만 번역해요'}:{src:txt,t:'번역할 수 없어요',by:e.message}}
+ const el=document.querySelector(`#txt p[data-i="${i}"]`);if(el)paintSel(el,key)}
+function paintSel(pEl,key){let b=pEl.querySelector('.seltr');if(!b){b=document.createElement('span');b.className='seltr';pEl.appendChild(b)}const r=selTr[key];b.textContent='';const a=document.createElement('span');a.textContent=r.t;b.appendChild(a);if(r.by){const sm=document.createElement('small');sm.textContent=r.by;b.appendChild(sm)}}
+const wrapWords=t=>t.split(/([A-Za-z]+(?:'[a-z]+)?)/).map((p,k)=>k%2?`<span class="w" data-w="${esc(p)}">${esc(p)}</span>`:esc(p)).join('');
 async function translate(x,c,i,onp){const k=tkey(x,c,i);if(trc[k])return trc[k];const text=x.ch[c].s[i];
  const order=ai.engine==='auto'?['device',...(ai.key?['key']:[]),...(csample?['preview']:[])]:[ai.engine];let last='';
  for(const e of order){if(e==='sample')break;try{const out=(await ENG[e][1](text,onp)).trim();if(out){trc[k]={t:out,by:ENG[e][0]};LW('listen.tr',trc);return trc[k]}}catch(err){last=err?.message||String(err)}}
@@ -421,7 +519,7 @@ async function translate(x,c,i,onp){const k=tkey(x,c,i);if(trc[k])return trc[k];
  throw new Error(last||'번역할 수 없어요')}
 /* ---------- render ---------- */
 function drawTabs(){$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" aria-selected="${st.tab===k}" data-t="${k}">${n}</button>`).join('')}
-function card(x){const chs=x.music?`<button data-p="${x.id}" data-c="0" class="${st.id===x.id?'on':''}">재생</button>`:x.ch.map((c,j)=>{const p=pos[x.id+':'+j];const pr=p?` · ${Math.round(p/c.s.length*100)}%`:'';return `<button data-p="${x.id}" data-c="${j}" class="${st.id===x.id&&st.c===j?'on':''}">${esc(c.t)}${pr}</button>`}).join('');
+function card(x){const chs=x.music?`<button data-p="${x.id}" data-c="0" class="${bg===x.id?'on':''}">${bg===x.id?'끄기':'켜기'}</button>`:x.ch.map((c,j)=>{const p=pos[x.id+':'+j];const pr=p?` · ${Math.round(p/c.s.length*100)}%`:'';return `<button data-p="${x.id}" data-c="${j}" class="${st.id===x.id&&st.c===j?'on':''}">${esc(c.t)}${pr}</button>`}).join('');
  return `<div class="item"><div class="cover">${cov(x.k,64)}</div><div><h3>${esc(x.title)}</h3><p>${x.ko_t?esc(x.ko_t)+' · ':''}${esc(x.by)}</p><div>${x.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><div class="chs" style="margin-top:8px">${chs}</div></div></div>`}
 function aiPanel(){const dev='Translator' in self;return `<div class="panel"><h3>번역 엔진</h3>
 <p>기본은 크롬에 들어 있는 기기 번역이에요. 키도 돈도 필요 없고 휴대폰 안에서 번역해요. 문학 번역 품질을 높이고 싶으면 본인 AI 키를 넣을 수 있어요. 키는 이 기기에만 저장되고 우리 서버로는 가지 않아요. 번역할 때 이 기기에서 AI 회사로 바로 보내요.</p>
@@ -434,15 +532,16 @@ function aiPanel(){const dev='Translator' in self;return `<div class="panel"><h3
 <div class="msg" id="kmsg"></div>
 <p class="note" style="color:var(--soft)">이 미리보기 화면은 외부 서버 연결이 막혀 있어서 키 번역은 실제 앱에서 동작해요. 기기 번역도 이 틀 안에서는 막힐 수 있어요. 둘 다 안 되면 미리 넣어 둔 예시 번역을 보여 줘요.</p></div></div>`}
 function drawView(){const items=LIB.filter(x=>x.tab===st.tab);let h='';
+ if(st.tab==='learn'){$('view').innerHTML=reviewHTML()+`<div class="panel"><h3>이어서 듣기</h3><p>${cur()&&!cur().music?`${esc(cur().ko_t||cur().title)} · ${esc(cur().ch[st.c].t)}`:'오디오북 탭에서 난이도에 맞는 작품을 골라 보세요. 쉬운 것부터: Commute Classics(팟캐스트) → 앨리스 → 셜록 홈스 → 오만과 편견 → 보물섬'}</p></div>`+wordListHTML()+collHTML();return}
  if(st.tab==='book'){h=`<h3 class="cap">스테디셀러 영어 원문</h3><div class="list">${items.filter(x=>x.lang==='en').map(card).join('')}</div>
-<p class="st" style="margin:-4px 0 8px">한 화는 실제 앱에서 10~15분, 궁금한 장면에서 끊어요. 화가 끝나면 다음 화 예고를 들려주고 그대로 이어서 재생해요.</p>${collHTML()}<h3 class="cap">서가에 더 올릴 스테디셀러</h3><div class="shelf">${SHELF.map(([e,k,a,n])=>`<div class="sb"><h4>${esc(k)}</h4><div class="au">${esc(e)} · ${esc(a)}</div><div class="nt">${esc(n)}</div></div>`).join('')}</div>
+<p class="st" style="margin:-4px 0 8px">한 화는 실제 앱에서 10~15분, 궁금한 장면에서 끊어요. 화가 끝나면 다음 화 예고를 들려주고 그대로 이어서 재생해요.</p><h3 class="cap">서가에 더 올릴 스테디셀러</h3><div class="shelf">${SHELF.map(([e,k,a,n])=>`<div class="sb"><h4>${esc(k)}</h4><div class="au">${esc(e)} · ${esc(a)}</div><div class="nt">${esc(n)}</div></div>`).join('')}</div>
 ${aiPanel()}<h3 class="cap">한국어 무협 고전 (다시 쓴 예시)</h3><div class="list">${items.filter(x=>x.lang==='ko').map(card).join('')}</div>`;
   $('view').innerHTML=h;bindAI();return}
  if(st.tab==='pod')h=`<div class="panel"><h3>제작자 피드 등록</h3><p>직접 다 올리지 않아도 돼요. 제작자가 자기 RSS 주소를 등록하면, 실제 앱에서는 서버가 피드를 읽어 와 피드에 적힌 소유자 이메일로 확인 코드를 보내요. 시안에서는 등록 목록만 이 기기에 저장해요.</p>
 <form id="ff"><label for="fn">프로그램 이름</label><input id="fn" required placeholder="예: 퇴근길 무협 낭독"><label for="fu">RSS 피드 주소</label><input id="fu" required type="url" inputmode="url" placeholder="https://"><button class="btn">등록 요청</button></form><div class="msg" id="fmsg"></div>
 ${feeds.length?`<p style="margin-top:12px"><b>등록 요청한 피드</b></p>`+feeds.map(f=>`<p>${esc(f.n)} · 소유 확인 대기 · <span style="overflow-wrap:anywhere">${esc(f.u)}</span></p>`).join(''):''}</div>`;
  if(st.tab==='news')h=`<div class="panel"><h3>방송사 뉴스 팟캐스트를 연결해요</h3><p>기사를 가져와 읽어 주는 방식은 언론사 계약이 필요해서, 처음에는 언론사가 직접 내는 뉴스 팟캐스트 피드를 원래 주소에서 재생하는 방식이 안전해요.</p></div>`;
- if(st.tab==='music')h=`<div class="panel"><h3>운전·출근용 배경 음악</h3><p>실제 서비스에서는 Musopen처럼 녹음까지 퍼블릭 도메인인 클래식과, 상업 이용이 허락된 CC 음원을 쓰면 돼요. 여기 두 곡은 이 페이지가 그 자리에서 만드는 예시예요.</p></div>`;
+ if(st.tab==='music')h=`<div class="panel"><h3>배경 소리</h3><p>낭독 밑에 아주 작게 깔리는 소리예요. 누르면 켜지고, 다시 누르면 꺼져요. 낭독은 멈추지 않아요.</p></div>`;
  $('view').innerHTML=h+`<div class="list">${items.map(card).join('')}</div>`;
  const ff=$('ff');if(ff)ff.addEventListener('submit',e=>{e.preventDefault();const n=$('fn').value.trim(),u=$('fu').value.trim();if(!/^https:\/\//.test(u)){$('fmsg').textContent='https로 시작하는 주소를 넣어 주세요';return}feeds.push({n,u});save();drawView();$('fmsg').textContent='등록 요청을 저장했어요. 실제 앱에서는 이때 소유자 이메일로 확인 코드가 가요.'})}
 function bindAI(){
@@ -457,14 +556,16 @@ function drawPlayer(){const x=cur();const pc=$('pc');const ae=$('art');const ek=
  pc.innerHTML=cov(x.k,84);$('pt').textContent=x.title;
  if(x.music){$('ps').textContent=x.by;$('txt').innerHTML=`<p class="hint">${playing?'음악이 흐르고 있어요':'재생을 누르면 시작해요'}</p>`;$('pb').style.width=playing?'100%':'0';$('pm1').textContent='생성 음악';$('pm2').textContent='';drawCtl();return}
  const c=x.ch[st.c];$('ps').textContent=(x.ko_t?x.ko_t+' · ':'')+c.t;
- $('txt').innerHTML=c.s.map((s,i)=>{const t=trc[tkey(x,st.c,i)]||(st.hearKo&&c.ko?.[i]?{t:c.ko[i],by:'예시 번역'}:null);const ko=(x.lang==='en'&&st.showKo&&t)?`<span class="ko">${esc(t.t)}<small>${esc(t.by)}</small></span>`:'';return `<p data-i="${i}" class="${i===st.i?'cur':''}">${esc(s)}${ko}</p>`}).join('');
+ const selOn=(()=>{const q=getSelection();return q&&!q.isCollapsed&&$('txt').contains(q.anchorNode)})();const rk=x.id+':'+st.c+':'+st.showKo+':'+st.hearKo+':'+Object.keys(trc).length;
+ if(selOn&&$('txt').dataset.rk===rk){$('txt').querySelectorAll('p[data-i]').forEach(p=>p.classList.toggle('cur',+p.dataset.i===st.i))}else{$('txt').dataset.rk=rk;$('txt').innerHTML=c.s.map((s,i)=>{const t=trc[tkey(x,st.c,i)]||(st.hearKo&&c.ko?.[i]?{t:c.ko[i],by:'예시 번역'}:null);const ko=(x.lang==='en'&&st.showKo&&t)?`<span class="ko">${esc(t.t)}<small>${esc(t.by)}</small></span>`:'';const sk=x.id+':'+st.c+':'+i,sr=selTr[sk];const seltr=sr?`<span class="seltr">${esc(sr.t)}${sr.by?`<small>${esc(sr.by)}</small>`:''}</span>`:'';
+ return `<p data-i="${i}" class="${i===st.i?'cur':''}"><button class="sj" data-j="${i}" aria-label="이 문장부터 듣기">▶</button>${x.lang==='en'?wrapWords(s):esc(s)}${ko}${seltr}</p>`}).join('')+(x.lang==='en'?'<p class="tip">단어를 누르면 뜻이, 문장을 길게 눌러 드래그하면 그 아래에 번역이 나와요. ▶를 누르면 그 문장부터 들어요.</p>':'')}
  const el=$('txt').querySelector('p.cur');if(el){const box=$('txt');box.scrollTop=el.offsetTop-box.offsetTop-40}
  $('pb').style.width=(st.i/c.s.length*100)+'%';$('pm1').textContent=`${Math.min(st.i+1,c.s.length)} / ${c.s.length} 문장`;$('pm2').textContent=`${st.rate}배속`;drawCtl()}
 function drawCtl(){const x=cur();$('playsvg').innerHTML=playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('bplay').setAttribute('aria-label',playing?'일시정지':'재생');
  const m=!!x?.music,en=x?.lang==='en';
- $('tgs').innerHTML=en?`<button class="chip" data-x="tr1">이 문장 번역</button><button class="chip" data-x="trall">이 장 전체 번역</button><button class="chip" data-x="showko" aria-pressed="${st.showKo}">번역 같이 보기</button><button class="chip" data-x="hearko" aria-pressed="${st.hearKo}">한국어도 듣기</button>`:'';
- $('voices').innerHTML='<b>음성</b>'+[['file','파일'],['claude','Claude 음성'],['device','기기 음성']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${eng===v}" ${m?'disabled':''}>${n}</button>`).join('')+'<button class="chip" data-x="test">소리 테스트</button>';diag();
- $('speeds').innerHTML='<b>재생 속도</b>'+[0.8,1,1.25,1.5,2].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${st.rate===r}" ${m?'disabled':''}>${r}x</button>`).join('');
+ $('tgs').innerHTML=en?`<button class="chip" data-x="tr1">이 문장 번역</button><button class="chip" data-x="trall">이 장 전체 번역</button><button class="chip" data-x="showko" aria-pressed="${st.showKo}">번역 같이 보기</button><button class="chip" data-x="hearko" aria-pressed="${st.hearKo}">한국어도 듣기</button><button class="chip" data-x="shadow" aria-pressed="${st.shadow}">따라 말하기</button>`:'';
+ $('voices').innerHTML='<b>음성</b>'+[['auto','자동'],['claude','Claude 음성'],['file','합성 파일'],['device','기기 음성']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${eng===v}" ${m?'disabled':''}>${n}</button>`).join('')+'<button class="chip" data-x="test">소리 테스트</button>';$('cvoices').innerHTML=ctts&&!m?'<b>목소리</b>'+[['buttery','포근한'],['rounded','둥근'],['airy','산뜻한'],['glassy','맑은']].map(([v,n])=>`<button class="chip" data-cv="${v}" aria-pressed="${cv===v}">${n}</button>`).join(''):'';diag();
+ $('speeds').innerHTML='<b>재생 속도</b>'+[0.8,0.9,1,1.25,1.5].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${st.rate===r}" ${m?'disabled':''}>${r}x</button>`).join('');
  $('sleeps').innerHTML='<b>잠들기</b>'+[['15',15],['30',30],['60',60],['장 끝','ch'],['끄기','off']].map(([n,v])=>`<button class="chip" data-s="${v}" aria-pressed="${String(sleepMode)===String(v)}" ${m&&v==='ch'?'disabled':''}>${n}${typeof v==='number'?'분':''}</button>`).join('');
  $('bprev').disabled=$('bnext').disabled=m}
 /* ---------- playback ---------- */
@@ -476,22 +577,23 @@ async function loop(g){while(playing&&g===gen){const x=cur();if(!x||x.music)retu
   stop();pos[x.id+':'+st.c]=0;st.i=0;save();drawView();drawPlayer();return}
  drawPlayer();
  try{await say(c.s[st.i],x.lang,g);if(g!==gen||!playing)return;
+  if(st.shadow&&x.lang==='en'){$('tmsg').textContent='따라 말해 보세요';await new Promise(r=>setTimeout(r,Math.max(1500,c.s[st.i].length*75)/st.rate));$('tmsg').textContent='';if(g!==gen||!playing)return}
   if(x.lang==='en'&&st.hearKo){try{const t=await translate(x,st.c,st.i,m=>$('tmsg').textContent=m);if(g!==gen||!playing)return;drawPlayer();await say(t.t,'ko',g)}catch(e){if(e?.code)throw e}}
  }catch(e){if(g!==gen)return;if(e?.code&&e.code!=='stopped'&&e.code!=='viewer_stopped'){playing=false;drawPlayer();$('tmsg').textContent=`이 음성으로는 읽을 수 없어요 (${e.code}). 음성을 '파일'로 바꿔 보세요.`}return}
- if(g!==gen||!playing)return;st.i++;pos[x.id+':'+st.c]=st.i;save()}}
+ if(g!==gen||!playing)return;await new Promise(r=>setTimeout(r,750/st.rate));if(g!==gen||!playing)return;st.i++;pos[x.id+':'+st.c]=st.i;save()}}
 function musStart(m){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){$('tmsg').textContent='이 기기에서 소리를 낼 수 없어요';playing=false;return}
- const out=actx.createGain();out.gain.value=0;out.connect(actx.destination);out.gain.linearRampToValueAtTime(.18,actx.currentTime+2);
+ const out=actx.createGain();out.gain.value=0;out.connect(actx.destination);out.gain.linearRampToValueAtTime(.06,actx.currentTime+2);
  const beat=60/m.bpm,len=beat*4;let n=0,next=actx.currentTime+.05;
  const sch=()=>{while(next<actx.currentTime+1.5){const chd=m.ch[n%m.ch.length];chd.forEach((f,j)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=j?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(0,next);g.gain.linearRampToValueAtTime(.22,next+len*.3);g.gain.linearRampToValueAtTime(0,next+len*1.05);o.connect(g).connect(out);o.start(next);o.stop(next+len*1.1)});
   for(let k=0;k<4;k++){const o=actx.createOscillator(),g=actx.createGain();const t=next+k*beat;o.frequency.value=chd[(k+n)%3]*2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+beat*.9);o.connect(g).connect(out);o.start(t);o.stop(t+beat)}
   next+=len;n++}};sch();mus={out,iv:setInterval(sch,400)}}
 function musStop(){if(!mus)return;const {out,iv}=mus;clearInterval(iv);try{out.gain.cancelScheduledValues(actx.currentTime);out.gain.setValueAtTime(out.gain.value,actx.currentTime);out.gain.linearRampToValueAtTime(0,actx.currentTime+.6);setTimeout(()=>out.disconnect(),800)}catch(e){}mus=null}
 function play(){const x=cur();if(!x)return;playing=true;gen++;$('tmsg').textContent='';
- if(x.music)musStart(x.music);else if(eng==='file'&&hasFile(x)){hush();filePlay()}else{au.pause();hush();loop(gen)}ms();drawPlayer()}
-function stop(){playing=false;gen++;hush();try{au.pause()}catch(e){}musStop();drawPlayer()}
+ if(x.music)musStart(x.music);else if(useFile(x)){hush();filePlay()}else{au.pause();hush();loop(gen)}ms();drawPlayer()}
+function stop(){playing=false;gen++;hush();try{au.pause()}catch(e){}drawPlayer()}
 function ms(){const x=cur();if(!('mediaSession' in navigator)||!x)return;try{const ek=EP[x.id+':'+st.c];navigator.mediaSession.metadata=new MediaMetadata({title:ek?ek.t:x.title,artist:x.ko_t||x.title,album:x.by});if(ek)artPng(ek.art).then(u=>{if(u)try{navigator.mediaSession.metadata=new MediaMetadata({title:ek.t,artist:x.ko_t||x.title,album:x.by,artwork:[{src:u,sizes:'512x512',type:'image/png'}]})}catch(e){}});
  navigator.mediaSession.setActionHandler('play',()=>{if(!playing)play()});navigator.mediaSession.setActionHandler('pause',stop);navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}
-function jump(i){const x=cur();if(!x||x.music)return;const L=x.ch[st.c].s.length;st.i=Math.max(0,Math.min(L-1,i));pos[x.id+':'+st.c]=st.i;save();if(playing&&eng==='file'&&hasFile(x)){try{au.currentTime=markT(au.dataset.n,st.i)}catch(e){}drawPlayer()}else if(playing){gen++;hush();const g=gen;setTimeout(()=>loop(g),80)}else drawPlayer()}
+function jump(i){const x=cur();if(!x||x.music)return;const L=x.ch[st.c].s.length;st.i=Math.max(0,Math.min(L-1,i));pos[x.id+':'+st.c]=st.i;save();if(playing&&useFile(x)){try{au.currentTime=markT(au.dataset.n,st.i)}catch(e){}drawPlayer()}else if(playing){gen++;hush();const g=gen;setTimeout(()=>loop(g),80)}else drawPlayer()}
 const step=d=>jump(st.i+d);
 function setSleep(v){clearTimeout(sleepT);clearInterval(tick);sleepMode=null;$('tmsg').textContent='';
  if(v==='off'){drawCtl();return}
@@ -501,20 +603,32 @@ function setSleep(v){clearTimeout(sleepT);clearInterval(tick);sleepMode=null;$('
  sleepT=setTimeout(()=>{stop();clearInterval(tick);sleepMode=null;$('tmsg').textContent='잠들기 타이머로 멈췄어요';drawCtl()},min*60000);drawCtl()}
 async function doTr(all){const x=cur();if(!x||x.lang!=='en')return;st.showKo=true;save();const c=x.ch[st.c];const idx=all?c.s.map((_,i)=>i):[st.i];
  $('tmsg').textContent='번역하는 중';let done=0,err='';
- for(const i of idx){try{await translate(x,st.c,i,m=>$('tmsg').textContent=m);done++;if(!playing)drawPlayer()}catch(e){err=e.message}}
+ for(const i of idx){try{const r=await translate(x,st.c,i,m=>$('tmsg').textContent=m);if(!all)addSent(c.s[i],r.t,'번역해 본 문장');done++;if(!playing)drawPlayer()}catch(e){err=e.message}}
  $('tmsg').textContent=done?`${done}문장 번역했어요`:`번역하지 못했어요. ${err}`;drawPlayer()}
-document.addEventListener('click',e=>{const p=e.target.closest('#txt p[data-i]');if(p){jump(+p.dataset.i);return}
+const t0=(e,a)=>!!e.target.closest(`[${a}]`);
+document.addEventListener('click',e=>{const sj=e.target.closest('.sj');if(sj){const x=cur(),i=+sj.dataset.j;if(x?.lang==='en'&&i<st.i&&playing){const c=x.ch[st.c];addSent(c.s[i],c.ko?.[i]||trc[tkey(x,st.c,i)]?.t,'다시 들은 문장')}jump(i);return}
+ const wd=e.target.closest('#txt .w');if(wd){const q=getSelection();if(q&&!q.isCollapsed&&q.toString().trim().includes(' '))return;document.querySelectorAll('.w.on').forEach(z=>z.classList.remove('on'));wd.classList.add('on');showWord(wd.dataset.w,cur()?.ch[st.c].s[+wd.closest('p').dataset.i]);return}
+ if(e.target.closest('#shadd')&&curW){addWord(curW.w,$('shm').textContent,curW.src);$('shadd').textContent='내 약점에 넣었어요';if(st.tab==='learn')drawView();return}
+ if(e.target.closest('#shsay')&&curW){say(curW.w,'en',gen).catch(()=>{});return}
+ if(t0(e,'data-hf')){handsFree();return}
+ if(t0(e,'data-rv')){rvAct(e.target.closest('[data-rv]').dataset.rv);return}
+ if(t0(e,'data-wdel')){delete words[e.target.closest('[data-wdel]').dataset.wdel];saveWords();drawView();return}
+ if(t0(e,'data-va')){vAnswer(+e.target.closest('[data-va]').dataset.va);return}
+ if(e.target.closest('#shx')||(!e.target.closest('#sheet')&&!$('sheet').hidden)){$('sheet').hidden=true;document.querySelectorAll('.w.on').forEach(z=>z.classList.remove('on'));if(e.target.closest('#shx'))return}
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.qa!=null){answer(+t.dataset.qa);return}
  if(t.dataset.t){st.tab=t.dataset.t;save();drawTabs();drawView()}
+ else if(t.dataset.p&&LIB.find(z=>z.id===t.dataset.p)?.music){const m=LIB.find(z=>z.id===t.dataset.p);if(bg===m.id){musStop();bg=null}else{musStop();musStart(m.music);bg=m.id}drawView();return}
  else if(t.dataset.p){const id=t.dataset.p,c=+t.dataset.c;stop();const same=st.id===id&&st.c===c;st.id=id;st.c=c;if(!same){const x=cur();st.i=x.music?0:Math.min(pos[id+':'+c]||0,x.ch[c].s.length-1)}save();play();drawView()}
- else if(t.dataset.r){st.rate=+t.dataset.r;save();au.playbackRate=st.rate;if(playing&&!cur()?.music&&eng!=='file')jump(st.i);else drawPlayer()}
- else if(t.dataset.v){const was=playing;stop();eng=t.dataset.v;LW('listen.eng',eng);if(was)play();else drawCtl()}
+ else if(t.dataset.r){const nr=+t.dataset.r;const x=cur();if(nr<st.rate&&x?.lang==='en'&&playing){const c=x.ch[st.c];addSent(c.s[st.i],c.ko?.[st.i]||trc[tkey(x,st.c,st.i)]?.t,'천천히 들은 문장')}st.rate=nr;save();au.playbackRate=st.rate;if(playing&&!cur()?.music&&!useFile(cur()))jump(st.i);else drawPlayer()}
+ else if(t.dataset.v){const was=playing;stop();eng=t.dataset.v;LW('listen.eng2',eng);if(was)play();else drawCtl()}
+ else if(t.dataset.cv){const was=playing;stop();cv=t.dataset.cv;LW('listen.cv',cv);if(was)play();else drawCtl()}
  else if(t.dataset.x==='test')soundTest();
  else if(t.dataset.s){setSleep(t.dataset.s)}
  else if(t.dataset.x==='tr1')doTr(false);else if(t.dataset.x==='trall')doTr(true);
+ else if(t.dataset.x==='shadow'){st.shadow=!st.shadow;save();$('tmsg').textContent=st.shadow?'문장이 끝날 때마다 잠깐 멈춰요. 들은 문장을 소리 내 따라 해 보세요.':'';drawCtl()}
  else if(t.dataset.x==='showko'){st.showKo=!st.showKo;save();drawPlayer()}
- else if(t.dataset.x==='hearko'){st.hearKo=!st.hearKo;save();if(playing&&eng==='file')filePlay();drawPlayer()}
+ else if(t.dataset.x==='hearko'){st.hearKo=!st.hearKo;save();if(playing&&useFile(cur()))filePlay();drawPlayer()}
  else if(t.id==='bplay'){if(!cur()){st.id='pp';st.c=0;st.i=pos['pp:0']||0}playing?stop():play();drawView()}
  else if(t.id==='bprev')step(-1);else if(t.id==='bnext')step(1)});
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('bplay').click()}else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
