@@ -437,17 +437,22 @@ const vfor=l=>{const v=synth?.getVoices()||[];return v.find(x=>x.lang.toLowerCas
 function say(text,lang,g){return new Promise((res,rej)=>{
  if(useClaude()){ctts.speak(text,{language:lang,voice:cv,rate:Math.min(1.5,Math.max(.7,st.rate*.92))}).then(res,rej);return}
  if(!synth){rej({code:'none'});return}
- const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'ko-KR';const v=vfor(lang);if(v)u.voice=v;u.rate=st.rate*.9;
+ const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'ko-KR';const v=devVoice(lang);if(v)u.voice=v;u.rate=st.rate*.9;
  u.onend=()=>res();u.onerror=e=>(e.error==='interrupted'||e.error==='canceled')?rej({code:'stopped'}):rej({code:e.error});synth.speak(u)})}
 function hush(){try{ctts?.stop()}catch(e){}try{synth?.cancel()}catch(e){}}
 
 /* ---------- bundled audio files ---------- */
 const AUD={"pp-0-o.mp3":{"d":43.4,"m":[[0,"s",0.0],[1,"s",8.99],[2,"s",26.76],[-1,"h",36.36]]},"pp-0-ok.mp3":{"d":90.36,"m":[[0,"s",0.0],[0,"k",9.47],[1,"s",19.08],[1,"k",37.18],[2,"s",59.6],[2,"k",69.68],[-1,"h",83.31]]},"pp-1-o.mp3":{"d":40.49,"m":[[0,"s",0.0],[1,"s",3.72],[2,"s",13.77],[3,"s",16.89],[4,"s",24.21],[5,"s",30.24],[-1,"h",33.07]]},"pp-1-ok.mp3":{"d":79.27,"m":[[0,"s",0.0],[0,"k",3.72],[1,"s",7.98],[1,"k",18.03],[2,"s",29.2],[2,"k",32.32],[3,"s",36.58],[3,"k",43.9],[4,"s",52.06],[4,"k",58.09],[5,"s",64.65],[5,"k",67.47],[-1,"h",71.85]]},"alice-0-o.mp3":{"d":51.56,"m":[[0,"s",0.0],[1,"s",23.96],[-1,"h",45.05]]},"alice-0-ok.mp3":{"d":100.61,"m":[[0,"s",0.0],[0,"k",23.97],[1,"s",47.76],[1,"k",68.86],[-1,"h",94.11]]},"alice-1-o.mp3":{"d":22.89,"m":[[0,"s",0.0],[-1,"h",15.46]]},"alice-1-ok.mp3":{"d":39.02,"m":[[0,"s",0.0],[0,"k",15.46],[-1,"h",31.6]]},"holmes-0-o.mp3":{"d":21.63,"m":[[0,"s",0.0],[1,"s",4.02],[2,"s",9.01],[-1,"h",14.65]]},"holmes-0-ok.mp3":{"d":39.82,"m":[[0,"s",0.0],[0,"k",4.02],[1,"s",9.07],[1,"k",14.05],[2,"s",21.61],[2,"k",27.26],[-1,"h",32.84]]},"holmes-1-o.mp3":{"d":35.01,"m":[[0,"s",0.0],[1,"s",5.46],[2,"s",15.26],[-1,"h",28.19]]},"holmes-1-ok.mp3":{"d":69.92,"m":[[0,"s",0.0],[0,"k",5.46],[1,"s",13.27],[1,"k",23.06],[2,"s",35.99],[2,"k",48.92],[-1,"h",63.09]]},"treasure-0-o.mp3":{"d":43.19,"m":[[0,"s",0.0],[-1,"h",35.97]]},"treasure-0-ok.mp3":{"d":79.56,"m":[[0,"s",0.0],[0,"k",35.98],[-1,"h",72.34]]},"treasure-1-o.mp3":{"d":39.1,"m":[[0,"s",0.0],[-1,"h",30.42]]},"treasure-1-ok.mp3":{"d":75.32,"m":[[0,"s",0.0],[0,"k",30.43],[-1,"h",66.63]]},"hong-0-o.mp3":{"d":63.58,"m":[[0,"s",0.0],[1,"s",6.68],[2,"s",17.47],[3,"s",20.71],[4,"s",30.12],[5,"s",40.62],[6,"s",48.5],[-1,"h",57.71]]},"hong-1-o.mp3":{"d":59.87,"m":[[0,"s",0.0],[1,"s",5.4],[2,"s",12.61],[3,"s",20.19],[4,"s",29.34],[5,"s",37.02],[6,"s",44.12],[-1,"h",52.81]]},"qixia-0-o.mp3":{"d":51.22,"m":[[0,"s",0.0],[1,"s",8.49],[2,"s",16.4],[3,"s",23.66],[4,"s",30.33],[5,"s",38.83],[-1,"h",44.84]]},"qixia-1-o.mp3":{"d":48.94,"m":[[0,"s",0.0],[1,"s",7.57],[2,"s",16.32],[3,"s",21.42],[4,"s",29.49],[5,"s",34.97],[-1,"h",42.0]]},"podguide-0-o.mp3":{"d":46.98,"m":[[0,"s",0.0],[1,"s",5.4],[2,"s",17.64],[3,"s",27.37],[4,"s",36.28]]},"poden-0-o.mp3":{"d":42.02,"m":[[0,"s",0.0],[1,"s",6.13],[2,"s",12.85],[3,"s",22.07],[4,"s",28.79],[5,"s",35.82]]},"poden-0-ok.mp3":{"d":93.39,"m":[[0,"s",0.0],[0,"k",6.13],[1,"s",15.26],[1,"k",21.98],[2,"s",31.28],[2,"k",40.49],[3,"s",49.61],[3,"k",56.33],[4,"s",64.02],[4,"k",71.04],[5,"s",79.99],[5,"k",86.19]]},"newsguide-0-o.mp3":{"d":39.58,"m":[[0,"s",0.0],[1,"s",10.9],[2,"s",23.3],[3,"s",33.99]]}};
 const au=$('au');
-let eng=LS('listen.eng2','auto');if(!['auto','file','claude','device'].includes(eng))eng='auto';
+let eng=LS('listen.eng3','auto');if(!['auto','file','claude','device'].includes(eng))eng='auto';
 let cv=LS('listen.cv','buttery');
-const useClaude=()=>!!ctts&&(eng==='claude'||eng==='auto');
-const useFile=x=>(eng==='file'||(eng==='auto'&&!ctts))&&hasFile(x);
+const FEM=/female|woman|samantha|victoria|karen|moira|tessa|serena|fiona|zira|aria|jenny|sonia|libby|susan|hazel|yuna|sunhi|heami|seoyeon|jimin|sora/i;
+let dvp=LS('listen.dv',{});
+function devVoice(l){const vs=(synth?.getVoices?.()||[]).filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l));if(!vs.length)return null;return vs.find(v=>v.name===dvp[l])||vs.find(v=>FEM.test(v.name))||vs[0]}
+const hasDev=x=>!!(synth&&devVoice(x?.lang==='ko'?'ko':'en'));
+const useClaude=()=>!!ctts&&eng==='claude';
+const useFile=x=>hasFile(x)&&(eng==='file'||(eng==='auto'&&!hasDev(x)));
+let mode=null;
 if(!LS('listen.v5',0)){if(st.rate===1)st.rate=0.9;LW('listen.v5',1)}
 const trackName=x=>{const ok=x.lang==='en'&&st.hearKo&&AUD[`${x.id}-${st.c}-ok.mp3`];return `${x.id}-${st.c}-${ok?'ok':'o'}.mp3`};
 const markT=(n,i)=>{const m=AUD[n]?.m.find(m=>m[0]===i&&m[1]==='s');return m?m[2]:0};
@@ -459,21 +464,22 @@ function filePlay(){quiet=Date.now();lastM=null;const x=cur();const n=trackName(
  if(au.readyState>=1)go();else au.addEventListener('loadedmetadata',go,{once:true});
  au.playbackRate=st.rate;const pr=au.play();
  if(pr)pr.catch(e=>{if(e.name==='AbortError')return;playing=false;drawPlayer();$('tmsg').textContent=`음성 파일을 재생하지 못했어요 (${e.name}). 소리 테스트를 눌러 보세요.`});return true}
-au.addEventListener('timeupdate',()=>{if(!playing||!useFile(cur()))return;const ms_=AUD[au.dataset.n]?.m;if(!ms_)return;const t=au.currentTime+.05;let m=null;for(const x of ms_)if(x[2]<=t)m=x;
+au.addEventListener('timeupdate',()=>{if(!playing||mode!=='file')return;const ms_=AUD[au.dataset.n]?.m;if(!ms_)return;const t=au.currentTime+.05;let m=null;for(const x of ms_)if(x[2]<=t)m=x;
  if(!m)return;
- if(st.shadow&&lastM&&lastM[1]==='s'&&m!==lastM){const prev=lastM;lastM=m;const d=Math.max(1.2,m[2]-prev[2]);quiet=Date.now()+d*1000/st.rate+800;au.pause();$('tmsg').textContent='따라 말해 보세요';setTimeout(()=>{if(playing&&useFile(cur())){$('tmsg').textContent='';au.play().catch(()=>{})}},d*1000/st.rate);}
+ if(st.shadow&&lastM&&lastM[1]==='s'&&m!==lastM){const prev=lastM;lastM=m;const d=Math.max(1.2,m[2]-prev[2]);quiet=Date.now()+d*1000/st.rate+800;au.pause();$('tmsg').textContent='따라 말해 보세요';setTimeout(()=>{if(playing&&mode==='file'){$('tmsg').textContent='';au.play().catch(()=>{})}},d*1000/st.rate);}
  lastM=m;if(m[1]==='h'){$('tmsg').textContent='다음 화 예고';return}if(m[0]!==st.i){st.i=m[0];pos[st.id+':'+st.c]=st.i;save();drawPlayer()}});
-au.addEventListener('ended',()=>{if(!playing||!useFile(cur()))return;const x=cur();if(!x)return;st.i=x.ch[st.c].s.length;finishEp(x,st.c);drawPlayer();
+au.addEventListener('ended',()=>{if(!playing||mode!=='file')return;const x=cur();if(!x)return;st.i=x.ch[st.c].s.length;finishEp(x,st.c);drawPlayer();
  if(sleepMode==='ch'){stop();setSleep('off');$('tmsg').textContent='이 화가 끝나 멈췄어요';return}
  if(st.c+1<x.ch.length){const g=gen;setTimeout(()=>{if(!playing||g!==gen)return;st.c++;st.i=0;save();drawView();ms();filePlay()},1000)}else{stop();st.i=0;pos[x.id+':'+st.c]=0;save();drawView();drawPlayer()}});
-au.addEventListener('pause',()=>{if(playing&&useFile(cur())&&!au.ended&&!au.seeking&&Date.now()-quiet>1500){playing=false;drawPlayer()}});
-au.addEventListener('play',()=>{if(!playing&&useFile(cur())){playing=true;drawPlayer()}});
-au.addEventListener('error',()=>{if(useFile(cur())&&au.dataset.n){playing=false;drawPlayer();$('tmsg').textContent='음성 파일을 불러오지 못했어요. 소리 테스트를 눌러 보세요.'}});
-function diag(){const v=synth?.getVoices?.().length||0;$('diag').textContent=`지금 쓰는 음성: ${cur()?.music?'음악':useClaude()?'Claude 음성':useFile(cur())?'합성 파일':'기기 음성'} · 파일: 있음 · Claude 음성: ${ctts?'있음':'없음'} · 기기 음성: ${synth?(v?v+'개':'목소리 없음'):'없음'}`}
+au.addEventListener('pause',()=>{if(playing&&mode==='file'&&!au.ended&&!au.seeking&&Date.now()-quiet>1500){playing=false;drawPlayer()}});
+au.addEventListener('play',()=>{if(mode!=='file'){au.pause();return}if(!playing){playing=true;drawPlayer()}});
+au.addEventListener('error',()=>{if(mode==='file'&&au.dataset.n){playing=false;drawPlayer();$('tmsg').textContent='음성 파일을 불러오지 못했어요. 소리 테스트를 눌러 보세요.'}});
+function diag(){const v=synth?.getVoices?.().length||0;$('diag').textContent=`지금 쓰는 음성: ${cur()?.music?'음악':useClaude()?'Claude 음성':useFile(cur())?'내장 파일':hasDev(cur())?'기기 음성 · '+devVoice(cur()?.lang==='ko'?'ko':'en').name:'없음'} · 파일: 있음 · Claude 음성: ${ctts?'있음':'없음'} · 기기 음성: ${synth?(v?v+'개':'목소리 없음'):'없음'}`}
+let testAu=null;
 async function soundTest(){const out=[];
  try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.25);out.push('삐 소리: 보냄')}catch(e){out.push('삐 소리: 실패')}
- try{const t=new Audio('audio/pp-0-o.mp3');t.volume=.9;await t.play();setTimeout(()=>t.pause(),1800);out.push('음성 파일: 재생됨')}catch(e){out.push(`음성 파일: 실패 (${e.name})`)}
- out.push(ctts?'Claude 음성: 있음':'Claude 음성: 이 화면에 없음');out.push(synth?'기기 음성: 있음':'기기 음성: 이 화면에 없음');
+ stop();try{const t=testAu=new Audio('audio/pp-0-o.mp3');t.volume=.9;await t.play();setTimeout(()=>t.pause(),1800);out.push('음성 파일: 재생됨')}catch(e){out.push(`음성 파일: 실패 (${e.name})`)}
+ out.push(ctts?'Claude 음성: 있음':'Claude 음성: 이 화면에 없음');out.push(synth?(devVoice('en')?`기기 음성: ${devVoice('en').name}`:'기기 음성: 영어 목소리 없음'):'기기 음성: 이 화면에 없음');
  $('tmsg').textContent=out.join(' · ')}
 /* ---------- translation ---------- */
 const tkey=(x,c,i)=>`${x.id}:${c}:${i}`;
@@ -564,7 +570,8 @@ function drawPlayer(){const x=cur();const pc=$('pc');const ae=$('art');const ek=
 function drawCtl(){const x=cur();$('playsvg').innerHTML=playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('bplay').setAttribute('aria-label',playing?'일시정지':'재생');
  const m=!!x?.music,en=x?.lang==='en';
  $('tgs').innerHTML=en?`<button class="chip" data-x="tr1">이 문장 번역</button><button class="chip" data-x="trall">이 장 전체 번역</button><button class="chip" data-x="showko" aria-pressed="${st.showKo}">번역 같이 보기</button><button class="chip" data-x="hearko" aria-pressed="${st.hearKo}">한국어도 듣기</button><button class="chip" data-x="shadow" aria-pressed="${st.shadow}">따라 말하기</button>`:'';
- $('voices').innerHTML='<b>음성</b>'+[['auto','자동'],['claude','Claude 음성'],['file','합성 파일'],['device','기기 음성']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${eng===v}" ${m?'disabled':''}>${n}</button>`).join('')+'<button class="chip" data-x="test">소리 테스트</button>';$('cvoices').innerHTML=ctts&&!m?'<b>목소리</b>'+[['buttery','포근한'],['rounded','둥근'],['airy','산뜻한'],['glassy','맑은']].map(([v,n])=>`<button class="chip" data-cv="${v}" aria-pressed="${cv===v}">${n}</button>`).join(''):'';diag();
+ $('voices').innerHTML='<b>음성</b>'+[['auto','자동'],['file','내장 파일'],['device','기기 음성'],['claude','Claude 음성']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${eng===v}" ${m?'disabled':''}>${n}</button>`).join('')+'<button class="chip" data-x="test">소리 테스트</button>';const evs=(synth?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang)),kvs=(synth?.getVoices?.()||[]).filter(v=>/^ko/i.test(v.lang));
+ $('cvoices').innerHTML=m?'':eng==='claude'&&ctts?'<b>목소리</b>'+[['buttery','포근한'],['rounded','둥근'],['airy','산뜻한'],['glassy','맑은']].map(([v,n])=>`<button class="chip" data-cv="${v}" aria-pressed="${cv===v}">${n}</button>`).join(''):(eng!=='file'&&(evs.length||kvs.length))?`<b>목소리</b>${evs.length?`<select id="dven" aria-label="영어 목소리">${evs.map(v=>`<option ${v===devVoice('en')?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:''}${kvs.length?`<select id="dvko" aria-label="한국어 목소리">${kvs.map(v=>`<option ${v===devVoice('ko')?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:''}`:'';diag();
  $('speeds').innerHTML='<b>재생 속도</b>'+[0.8,0.9,1,1.25,1.5].map(r=>`<button class="chip" data-r="${r}" aria-pressed="${st.rate===r}" ${m?'disabled':''}>${r}x</button>`).join('');
  $('sleeps').innerHTML='<b>잠들기</b>'+[['15',15],['30',30],['60',60],['장 끝','ch'],['끄기','off']].map(([n,v])=>`<button class="chip" data-s="${v}" aria-pressed="${String(sleepMode)===String(v)}" ${m&&v==='ch'?'disabled':''}>${n}${typeof v==='number'?'분':''}</button>`).join('');
  $('bprev').disabled=$('bnext').disabled=m}
@@ -589,11 +596,11 @@ function musStart(m){try{actx=actx||new (window.AudioContext||window.webkitAudio
   next+=len;n++}};sch();mus={out,iv:setInterval(sch,400)}}
 function musStop(){if(!mus)return;const {out,iv}=mus;clearInterval(iv);try{out.gain.cancelScheduledValues(actx.currentTime);out.gain.setValueAtTime(out.gain.value,actx.currentTime);out.gain.linearRampToValueAtTime(0,actx.currentTime+.6);setTimeout(()=>out.disconnect(),800)}catch(e){}mus=null}
 function play(){const x=cur();if(!x)return;playing=true;gen++;$('tmsg').textContent='';
- if(x.music)musStart(x.music);else if(useFile(x)){hush();filePlay()}else{au.pause();hush();loop(gen)}ms();drawPlayer()}
-function stop(){playing=false;gen++;hush();try{au.pause()}catch(e){}drawPlayer()}
+ if(x.music)musStart(x.music);else{hush();try{au.pause()}catch(e){}try{testAu?.pause()}catch(e){}if(useFile(x)){mode='file';filePlay()}else{mode='tts';loop(gen)}}ms();drawPlayer()}
+function stop(){playing=false;gen++;hush();try{au.pause()}catch(e){}mode=null;drawPlayer()}
 function ms(){const x=cur();if(!('mediaSession' in navigator)||!x)return;try{const ek=EP[x.id+':'+st.c];navigator.mediaSession.metadata=new MediaMetadata({title:ek?ek.t:x.title,artist:x.ko_t||x.title,album:x.by});if(ek)artPng(ek.art).then(u=>{if(u)try{navigator.mediaSession.metadata=new MediaMetadata({title:ek.t,artist:x.ko_t||x.title,album:x.by,artwork:[{src:u,sizes:'512x512',type:'image/png'}]})}catch(e){}});
  navigator.mediaSession.setActionHandler('play',()=>{if(!playing)play()});navigator.mediaSession.setActionHandler('pause',stop);navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}
-function jump(i){const x=cur();if(!x||x.music)return;const L=x.ch[st.c].s.length;st.i=Math.max(0,Math.min(L-1,i));pos[x.id+':'+st.c]=st.i;save();if(playing&&useFile(x)){try{au.currentTime=markT(au.dataset.n,st.i)}catch(e){}drawPlayer()}else if(playing){gen++;hush();const g=gen;setTimeout(()=>loop(g),80)}else drawPlayer()}
+function jump(i){const x=cur();if(!x||x.music)return;const L=x.ch[st.c].s.length;st.i=Math.max(0,Math.min(L-1,i));pos[x.id+':'+st.c]=st.i;save();if(playing&&mode==='file'){try{au.currentTime=markT(au.dataset.n,st.i)}catch(e){}drawPlayer()}else if(playing){gen++;hush();const g=gen;setTimeout(()=>loop(g),80)}else drawPlayer()}
 const step=d=>jump(st.i+d);
 function setSleep(v){clearTimeout(sleepT);clearInterval(tick);sleepMode=null;$('tmsg').textContent='';
  if(v==='off'){drawCtl();return}
@@ -620,17 +627,19 @@ document.addEventListener('click',e=>{const sj=e.target.closest('.sj');if(sj){co
  if(t.dataset.t){st.tab=t.dataset.t;save();drawTabs();drawView()}
  else if(t.dataset.p&&LIB.find(z=>z.id===t.dataset.p)?.music){const m=LIB.find(z=>z.id===t.dataset.p);if(bg===m.id){musStop();bg=null}else{musStop();musStart(m.music);bg=m.id}drawView();return}
  else if(t.dataset.p){const id=t.dataset.p,c=+t.dataset.c;stop();const same=st.id===id&&st.c===c;st.id=id;st.c=c;if(!same){const x=cur();st.i=x.music?0:Math.min(pos[id+':'+c]||0,x.ch[c].s.length-1)}save();play();drawView()}
- else if(t.dataset.r){const nr=+t.dataset.r;const x=cur();if(nr<st.rate&&x?.lang==='en'&&playing){const c=x.ch[st.c];addSent(c.s[st.i],c.ko?.[st.i]||trc[tkey(x,st.c,st.i)]?.t,'천천히 들은 문장')}st.rate=nr;save();au.playbackRate=st.rate;if(playing&&!cur()?.music&&!useFile(cur()))jump(st.i);else drawPlayer()}
- else if(t.dataset.v){const was=playing;stop();eng=t.dataset.v;LW('listen.eng2',eng);if(was)play();else drawCtl()}
+ else if(t.dataset.r){const nr=+t.dataset.r;const x=cur();if(nr<st.rate&&x?.lang==='en'&&playing){const c=x.ch[st.c];addSent(c.s[st.i],c.ko?.[st.i]||trc[tkey(x,st.c,st.i)]?.t,'천천히 들은 문장')}st.rate=nr;save();au.playbackRate=st.rate;if(playing&&!cur()?.music&&mode!=='file')jump(st.i);else drawPlayer()}
+ else if(t.dataset.v){const was=playing;stop();eng=t.dataset.v;LW('listen.eng3',eng);if(was)play();else drawCtl()}
  else if(t.dataset.cv){const was=playing;stop();cv=t.dataset.cv;LW('listen.cv',cv);if(was)play();else drawCtl()}
  else if(t.dataset.x==='test')soundTest();
  else if(t.dataset.s){setSleep(t.dataset.s)}
  else if(t.dataset.x==='tr1')doTr(false);else if(t.dataset.x==='trall')doTr(true);
  else if(t.dataset.x==='shadow'){st.shadow=!st.shadow;save();$('tmsg').textContent=st.shadow?'문장이 끝날 때마다 잠깐 멈춰요. 들은 문장을 소리 내 따라 해 보세요.':'';drawCtl()}
  else if(t.dataset.x==='showko'){st.showKo=!st.showKo;save();drawPlayer()}
- else if(t.dataset.x==='hearko'){st.hearKo=!st.hearKo;save();if(playing&&useFile(cur()))filePlay();drawPlayer()}
+ else if(t.dataset.x==='hearko'){st.hearKo=!st.hearKo;save();if(playing&&mode==='file')filePlay();drawPlayer()}
  else if(t.id==='bplay'){if(!cur()){st.id='pp';st.c=0;st.i=pos['pp:0']||0}playing?stop():play();drawView()}
  else if(t.id==='bprev')step(-1);else if(t.id==='bnext')step(1)});
+document.addEventListener('change',e=>{if(e.target.id==='dven'||e.target.id==='dvko'){dvp[e.target.id==='dven'?'en':'ko']=e.target.value;LW('listen.dv',dvp);if(playing&&mode==='tts')jump(st.i)}});
+if(synth)synth.onvoiceschanged=()=>{try{drawCtl()}catch(e){}};
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('bplay').click()}else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
 const T1=[['LibriVox','자원봉사자가 읽은 영어 고전 낭독. 오만과 편견, 셜록 홈스, 앨리스, 보물섬, 삼총사, 몬테크리스토 백작, 드라큘라 등 스테디셀러 대부분','<span class="ok">음원 자체가 퍼블릭 도메인.</span> 상업 앱에서 스트리밍·재배포 가능, 출처 표기 의무 없음. 원작 저작권은 미국 기준이라 한국 기준으로 한 번 더 확인'],
 ['프로젝트 구텐베르크','같은 작품의 영어 원문 텍스트','본문 따라가기용 텍스트로 사용. 미국 기준 공유이고 위 작가들은 모두 1962년 이전 사망이라 한국에서도 공유'],
